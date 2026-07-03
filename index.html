@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<title>Guia de Sabará — Chatbot Turístico</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#5c1a2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Guia Sabará">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+
+<style>
+  :root{
+    --ouro: #c9a227;
+    --ouro-claro: #e8c96b;
+    --vinho: #5c1a2b;
+    --azul-noite: #1a2b45;
+    --creme: #f6ecd9;
+    --creme-escuro: #ead9b5;
+    --texto: #2b2018;
+    --sombra: rgba(26,24,17,0.25);
+  }
+
+  *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body{ height:100%; }
+
+  body{
+    margin:0;
+    min-height:100dvh;
+    font-family: 'Georgia', 'Palatino Linotype', serif;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(201,162,39,0.12), transparent 40%),
+      radial-gradient(circle at 90% 80%, rgba(92,26,43,0.15), transparent 45%),
+      linear-gradient(160deg, var(--azul-noite) 0%, #0f1a2b 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 24px;
+    overscroll-behavior: none;
+  }
+
+  .phone{
+    width: 420px;
+    max-width: 100%;
+    height: 780px;
+    max-height: 92dvh;
+    background: var(--creme);
+    border-radius: 28px;
+    box-shadow: 0 25px 60px var(--sombra), 0 0 0 8px #0f1a2b, 0 0 0 10px var(--ouro);
+    overflow: hidden;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+
+  /* Em telas de celular reais, o app roda em tela cheia, como um app instalado */
+  @media (max-width: 480px){
+    body{ padding:0; }
+    .phone{
+      width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .header{ padding-top: max(18px, env(safe-area-inset-top)); }
+    .input-bar{ padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  }
+
+  .header{
+    background: linear-gradient(135deg, var(--vinho), #3b0f1c);
+    color: var(--creme);
+    padding: 18px 20px 22px;
+    position:relative;
+    border-bottom: 4px solid var(--ouro);
+    flex-shrink:0;
+  }
+
+  .header::after{
+    content:"";
+    position:absolute;
+    left:0; right:0; bottom:-4px;
+    height:6px;
+    background-image: repeating-linear-gradient(45deg, var(--ouro) 0 6px, transparent 6px 12px);
+    opacity:0.6;
+  }
+
+  .header-top{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+
+  .brasao{
+    width:46px; height:46px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, var(--ouro-claro), var(--ouro) 60%, #8a6c15 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35), 0 2px 6px rgba(0,0,0,0.4);
+    flex-shrink:0;
+  }
+
+  .header-title{ line-height:1.25; flex:1; }
+  .header-title h1{
+    margin:0;
+    font-size:17px;
+    letter-spacing:0.5px;
+    font-weight:700;
+  }
+  .header-title span{
+    font-size:12px;
+    opacity:0.85;
+    font-family: 'Trebuchet MS', sans-serif;
+  }
+
+  .status-dot{
+    width:8px; height:8px;
+    border-radius:50%;
+    background:#4ade80;
+    display:inline-block;
+    margin-right:5px;
+    box-shadow:0 0 6px #4ade80;
+  }
+
+  #installBtn{
+    display:none;
+    background: var(--ouro);
+    color:#2b2008;
+    border:none;
+    font-family:'Trebuchet MS', sans-serif;
+    font-size:11px;
+    font-weight:bold;
+    padding:6px 10px;
+    border-radius:14px;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+
+  .chat-area{
+    flex:1;
+    overflow-y:auto;
+    padding: 18px 16px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    background:
+      linear-gradient(var(--creme), var(--creme)),
+      repeating-linear-gradient(0deg, transparent 0 38px, rgba(92,26,43,0.03) 38px 39px);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .msg{
+    max-width: 82%;
+    padding: 10px 14px;
+    border-radius: 16px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    animation: rise 0.25s ease;
+  }
+
+  @keyframes rise{
+    from{ opacity:0; transform: translateY(6px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+
+  .msg.bot{
+    align-self:flex-start;
+    background: #fff;
+    border: 1px solid var(--creme-escuro);
+    border-bottom-left-radius:4px;
+    color: var(--texto);
+  }
+
+  .msg.bot .tag{
+    display:block;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color: var(--vinho);
+    font-family:'Trebuchet MS', sans-serif;
+    margin-bottom:3px;
+    font-weight:bold;
+  }
+
+  .msg.user{
+    align-self:flex-end;
+    background: linear-gradient(135deg, var(--ouro), #b58a1e);
+    color:#2b2008;
+    border-bottom-right-radius:4px;
+    font-weight:500;
+  }
+
+  .msg.typing{
+    align-self:flex-start;
+    background:#fff;
+    border:1px solid var(--creme-escuro);
+    padding: 12px 16px;
+    border-bottom-left-radius:4px;
+  }
+  .typing-dots span{
+    display:inline-block;
+    width:6px;height:6px;
+    margin-right:3px;
+    border-radius:50%;
+    background: var(--vinho);
+    opacity:0.4;
+    animation: blink 1.2s infinite;
+  }
+  .typing-dots span:nth-child(2){ animation-delay:0.2s; }
+  .typing-dots span:nth-child(3){ animation-delay:0.4s; }
+  @keyframes blink{ 0%,80%,100%{opacity:0.25;} 40%{opacity:1;} }
+
+  .chips{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding: 10px 14px 4px;
+    background: var(--creme);
+    border-top: 1px solid var(--creme-escuro);
+    flex-shrink:0;
+  }
+  .chips::-webkit-scrollbar{ display:none; }
+
+  .chip{
+    flex-shrink:0;
+    background: #fff;
+    border: 1px solid var(--ouro);
+    color: var(--vinho);
+    font-family:'Trebuchet MS', sans-serif;
+    font-size:12.5px;
+    padding: 7px 12px;
+    border-radius: 20px;
+    cursor:pointer;
+    white-space:nowrap;
+    transition: all 0.15s ease;
+  }
+  .chip:hover{ background: var(--ouro); color:#2b2008; }
+
+  .input-bar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding: 10px 14px 16px;
+    background: var(--creme);
+    flex-shrink:0;
+  }
+
+  .input-bar input{
+    flex:1;
+    padding: 12px 16px;
+    border-radius: 24px;
+    border: 1.5px solid var(--creme-escuro);
+    font-family: 'Trebuchet MS', sans-serif;
+    font-size: 16px; /* >=16px evita zoom automático no iOS */
+    outline:none;
+    background:#fff;
+    color: var(--texto);
+  }
+  .input-bar input:focus{ border-color: var(--ouro); }
+
+  .send-btn{
+    width:44px; height:44px;
+    border-radius:50%;
+    border:none;
+    background: linear-gradient(135deg, var(--vinho), #7a2338);
+    color: var(--ouro-claro);
+    font-size:18px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    transition: transform 0.1s ease;
+  }
+  .send-btn:active{ transform: scale(0.92); }
+  .send-btn:disabled{ opacity:0.5; cursor:not-allowed; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="header">
+    <div class="header-top">
+      <div class="brasao">⛪</div>
+      <div class="header-title">
+        <h1>Guia de Sabará</h1>
+        <span><span class="status-dot"></span>Turismo &amp; História • Grupo 9</span>
+      </div>
+      <button id="installBtn">Instalar app</button>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea">
+    <div class="msg bot">
+      <span class="tag">Guia de Sabará</span>
+      Boa tarde! Sou o assistente turístico de Sabará (MG) 🏛️ — a "Terra do Barroco Mineiro". Posso contar sobre suas igrejas setecentistas, o Museu do Ouro, o Teatro Municipal e muito mais. O que você quer descobrir?
+    </div>
+  </div>
+
+  <div class="chips" id="chips">
+    <div class="chip" data-q="Qual a história da Igreja de Nossa Senhora do Ó?">Igreja do Ó</div>
+    <div class="chip" data-q="O que é o Museu do Ouro e por que ele é importante?">Museu do Ouro</div>
+    <div class="chip" data-q="Me conte sobre o Teatro Municipal de Sabará.">Teatro Municipal</div>
+    <div class="chip" data-q="O que ver no Centro Histórico de Sabará?">Centro Histórico</div>
+    <div class="chip" data-q="Qual a lenda do Chafariz do Kaquende?">Lenda do Kaquende</div>
+  </div>
+
+  <div class="input-bar">
+    <input type="text" id="userInput" placeholder="Pergunte sobre Sabará..." autocomplete="off">
+    <button class="send-btn" id="sendBtn" title="Enviar">➤</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   CONFIGURAÇÃO DA API — GOOGLE GEMINI
+   1. Crie uma chave gratuita em https://aistudio.google.com/app/apikey
+   2. Cole a chave abaixo em GEMINI_API_KEY
+   3. Nunca suba essa chave para um repositório público — em produção,
+      chame a API a partir de um backend (Node/Flask) e não do navegador.
+   ========================================================================= */
+const GEMINI_API_KEY = "COLE_SUA_CHAVE_AQUI";
+const GEMINI_MODEL = "gemini-2.0-flash";
+const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+
+// Base de conhecimento local sobre Sabará, injetada no prompt para
+// ancorar as respostas do modelo em fatos corretos sobre a cidade.
+const CONTEXTO_SABARA = `
+Você é o "Guia de Sabará", um assistente turístico especializado exclusivamente
+em Sabará, Minas Gerais, Brasil. Responda sempre em português do Brasil, de forma
+calorosa, objetiva e em no máximo 4 frases, como um guia local simpático.
+Use os fatos abaixo como referência principal e complemente com conhecimento
+histórico geral sobre o barroco mineiro quando fizer sentido. Se não souber
+algo com certeza, diga isso e sugira que o turista confirme no Centro de
+Informações Turísticas de Sabará.
+
+FATOS SOBRE SABARÁ:
+- Igreja de Nossa Senhora do Ó: de 1717, uma das mais ricas expressões do
+  barroco em Minas, com talha do primeiro estilo "Nacional Português".
+- Igreja de Nossa Senhora do Carmo: quase 100 anos de construção; primeiro
+  contato dos visitantes com obras ligadas a Aleijadinho; trabalhos em couro
+  e decoração em pedra-sabão na fachada e no púlpito.
+- Igreja São Francisco de Assis: no ponto mais alto do centro histórico,
+  erguida em 1772 em homenagem a Nossa Senhora dos Anjos.
+- Igreja de Nossa Senhora do Rosário: segunda metade do século XVIII,
+  construção inacabada, abandonada após a abolição da escravatura.
+- Igreja de Nossa Senhora da Soledade: no Morro da Soledade, século XVIII,
+  antigo ponto de parada de bandeirantes e tropeiros.
+- Centro Histórico / Rua Pedro II (antiga Rua Direita): conjunto tombado
+  pelo IPHAN, com casarões do século XIX como o Solar do Padre Correia,
+  a Casa Azul, o Sobrado de Dona Sofia e a Casa da Ópera.
+- Teatro Municipal de Sabará: inaugurado em 1819, é o segundo teatro mais
+  antigo do Brasil ainda em funcionamento, com capacidade para 400 pessoas;
+  considerado uma das 7 Maravilhas da Estrada Real.
+- Museu do Ouro: funciona na antiga Casa de Intendência e Fundição do Ouro,
+  que controlava a produção de ouro e cobrava o Quinto para a Coroa Portuguesa.
+- Chafariz do Kaquende: chafariz histórico; reza a lenda que quem bebe de
+  sua água sempre retorna a Sabará.
+- Sabará é conhecida como parte do circuito do Barroco Mineiro e faz parte
+  da Estrada Real.
+`;
+
+const chatArea = document.getElementById('chatArea');
+const userInput = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const chips = document.getElementById('chips');
+
+let historico = []; // guarda o histórico da conversa para dar contexto ao modelo
+
+function addMessage(text, sender, tag){
+  const div = document.createElement('div');
+  div.className = `msg ${sender}`;
+  if(sender === 'bot'){
+    div.innerHTML = `<span class="tag">${tag || 'Guia de Sabará'}</span>${text}`;
+  } else {
+    div.textContent = text;
+  }
+  chatArea.appendChild(div);
+  chatArea.scrollTop = chatArea.scrollHeight;
+  return div;
+}
+
+function showTyping(){
+  const div = document.createElement('div');
+  div.className = 'msg typing';
+  div.id = 'typingIndicator';
+  div.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div>`;
+  chatArea.appendChild(div);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function hideTyping(){
+  const el = document.getElementById('typingIndicator');
+  if(el) el.remove();
+}
+
+async function askGemini(pergunta){
+  const contents = [
+    { role: "user", parts: [{ text: CONTEXTO_SABARA }] },
+    { role: "model", parts: [{ text: "Entendido, estou pronto para guiar o turista pela história de Sabará." }] },
+    ...historico,
+    { role: "user", parts: [{ text: pergunta }] }
+  ];
+
+  const response = await fetch(GEMINI_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents })
+  });
+
+  if(!response.ok){
+    const errText = await response.text();
+    throw new Error(`Erro na API Gemini (${response.status}): ${errText}`);
+  }
+
+  const data = await response.json();
+  const resposta = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+  return resposta || "Não consegui gerar uma resposta agora. Tente novamente.";
+}
+
+async function enviarPergunta(pergunta){
+  if(!pergunta.trim()) return;
+
+  addMessage(pergunta, 'user');
+  historico.push({ role: "user", parts: [{ text: pergunta }] });
+  userInput.value = "";
+  sendBtn.disabled = true;
+  showTyping();
+
+  try{
+    if(!GEMINI_API_KEY || GEMINI_API_KEY === "COLE_SUA_CHAVE_AQUI"){
+      throw new Error("Chave da API não configurada. Edite a constante GEMINI_API_KEY no código.");
+    }
+    const resposta = await askGemini(pergunta);
+    hideTyping();
+    addMessage(resposta, 'bot');
+    historico.push({ role: "model", parts: [{ text: resposta }] });
+  } catch(err){
+    hideTyping();
+    addMessage(`⚠️ ${err.message}`, 'bot', 'Aviso');
+    console.error(err);
+  } finally{
+    sendBtn.disabled = false;
+    userInput.focus();
+  }
+}
+
+sendBtn.addEventListener('click', () => enviarPergunta(userInput.value));
+userInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') enviarPergunta(userInput.value);
+});
+chips.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if(chip) enviarPergunta(chip.dataset.q);
+});
+
+/* ------------------------- PWA: instalação e service worker ------------------------- */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch((err) => console.warn('SW falhou:', err));
+  });
+}
+
+let deferredPrompt;
+const installBtn = document.getElementById('installBtn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  installBtn.style.display = 'inline-block';
+});
+
+installBtn.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  installBtn.style.display = 'none';
+});
+
+window.addEventListener('appinstalled', () => {
+  installBtn.style.display = 'none';
+});
+</script>
+
+</body>
+</html>
