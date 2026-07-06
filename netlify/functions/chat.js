@@ -37,7 +37,7 @@ exports.handler = async (event) => {
     const resp = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ contents })
+      body: JSON.stringify({ contents, tools: [{ google_search: {} }] })
     });
  
     const data = await resp.json();
