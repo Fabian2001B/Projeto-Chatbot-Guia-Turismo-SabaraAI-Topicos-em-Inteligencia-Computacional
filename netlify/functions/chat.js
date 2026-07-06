@@ -1,15 +1,14 @@
-// Netlify Function: proxy seguro para a API do Gemini, com RAG (retrieval
-// sobre a base de conhecimento de Sabará via embeddings) e grounding via
-// Google Search como fallback para o que não estiver na base.
+// Netlify Function: proxy seguro para a API do Gemini, com retrieval por
+// palavra-chave sobre a base de conhecimento de Sabará (sem embeddings, sem
+// chamada de API extra) e grounding via Google Search como fallback para o
+// que não estiver na base.
 //
 // A chave fica só aqui no servidor (variável de ambiente GEMINI_API_KEY),
 // nunca é enviada para o navegador do usuário.
 
-const kbChunks = require("./kb-embeddings.json");
+const kbChunks = require("./kb-chunks.json");
 
 const GEMINI_MODEL = "gemini-2.5-flash";
-const EMBED_MODEL = "gemini-embedding-001";
-const EMBED_DIMENSIONS = 768; // precisa bater com o usado em scripts/chunk-kb.js + geração dos embeddings
 const TOP_K = 4;
 
 const PERSONA = `Você é o "Guia de Sabará", um assistente turístico especializado exclusivamente
@@ -22,35 +21,58 @@ horários de funcionamento, eventos e atrações do ano corrente, etc.), em vez
 de dizer que não sabe. Só sugira o Centro de Informações Turísticas de Sabará
 como último recurso, se mesmo a busca não trouxer uma resposta confiável.`;
 
-function cosineSimilarity(a, b) {
-  let dot = 0, normA = 0, normB = 0;
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    normA += a[i] * a[i];
-    normB += b[i] * b[i];
+const STOPWORDS = new Set([
+  "a","o","os","as","de","do","da","dos","das","e","é","em","um","uma","uns","umas",
+  "para","com","não","no","na","nos","nas","se","por","mais","como","mas","foi","ao",
+  "ele","ela","eles","elas","tem","têm","seu","sua","seus","suas","ou","ser","quando",
+  "muito","há","já","está","estão","eu","também","só","pelo","pela","pelos","pelas",
+  "até","isso","essa","esse","essas","esses","entre","era","depois","sem","mesmo",
+  "aos","às","ter","quem","que","qual","quais","onde","porque","sobre","me","meu",
+  "minha","você","voce","vocês","voces","nos","nós","este","esta","estes","estas",
+  "sao","são","fica","fico","ficam","gostaria","queria","quero","poderia","pode",
+  "algum","alguma","alguns","algumas","outro","outra","outros","outras"
+]);
+
+function normalize(text) {
+  return text
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, ""); // remove acentos
+}
+
+function tokenize(text) {
+  return normalize(text)
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 2 && !STOPWORDS.has(w));
+}
+
+// pré-computa os conjuntos de palavras de cada chunk uma única vez (fica em
+// memória entre invocações "quentes" da function). Usamos conjuntos de
+// palavras (não substring) para não confundir "casa" com "casarões".
+const searchIndex = kbChunks.map((c) => ({
+  ...c,
+  _titleWords: new Set(tokenize(c.titulo || "")),
+  _keywordWords: new Set(tokenize((c.palavras_chave || []).join(" "))),
+  _bodyWords: new Set(tokenize(c.text || ""))
+}));
+
+function scoreChunk(chunk, questionWords) {
+  let score = 0;
+  for (const word of questionWords) {
+    if (chunk._titleWords.has(word)) score += 3;
+    if (chunk._keywordWords.has(word)) score += 3;
+    if (chunk._bodyWords.has(word)) score += 1;
   }
-  return dot / (Math.sqrt(normA) * Math.sqrt(normB));
+  return score;
 }
 
-async function embedQuery(text, apiKey) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${EMBED_MODEL}:embedContent?key=${apiKey}`;
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      content: { parts: [{ text }] },
-      taskType: "RETRIEVAL_QUERY",
-      outputDimensionality: EMBED_DIMENSIONS
-    })
-  });
-  const data = await resp.json();
-  if (!resp.ok) throw new Error(data?.error?.message || "Falha ao gerar embedding da pergunta.");
-  return data.embedding.values;
-}
+function retrieveChunks(question) {
+  const words = [...new Set(tokenize(question))];
+  if (words.length === 0) return [];
 
-function retrieveChunks(queryEmbedding) {
-  return kbChunks
-    .map((c) => ({ ...c, score: cosineSimilarity(queryEmbedding, c.embedding) }))
+  return searchIndex
+    .map((c) => ({ ...c, score: scoreChunk(c, words) }))
+    .filter((c) => c.score > 0)
     .sort((a, b) => b.score - a.score)
     .slice(0, TOP_K);
 }
@@ -92,18 +114,7 @@ exports.handler = async (event) => {
   }
 
   const question = lastUserQuestion(contents);
-
-  let retrieved = [];
-  try {
-    if (question) {
-      const queryEmbedding = await embedQuery(question, apiKey);
-      retrieved = retrieveChunks(queryEmbedding);
-    }
-  } catch {
-    // se a geração do embedding falhar, seguimos sem trechos recuperados —
-    // o grounding via Google Search ainda cobre boa parte das perguntas.
-    retrieved = [];
-  }
+  const retrieved = retrieveChunks(question);
 
   const contextText = retrieved.length
     ? retrieved.map((c) => `### ${c.titulo}\n${c.text}`).join("\n\n---\n\n")

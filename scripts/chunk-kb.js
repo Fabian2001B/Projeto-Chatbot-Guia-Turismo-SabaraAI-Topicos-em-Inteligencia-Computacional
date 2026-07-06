@@ -1,12 +1,11 @@
 // Divide a base de conhecimento consolidada em pedaços (chunks) semânticos
-// para uso em retrieval (RAG). Não chama nenhuma API — só parsing de texto.
+// para uso em retrieval. Não chama nenhuma API — só parsing de texto.
 //
-// Estratégia:
-// - Parte B tem blocos de frontmatter (--- id/titulo/categoria/... ---) que
-//   demarcam capítulos; dentro de cada capítulo, cada "## N.M Título" vira
-//   um chunk, herdando o título e as palavras-chave do capítulo.
-// - Parte A não tem frontmatter; cada "## N. TÍTULO" (nível 2) vira um chunk,
-//   incluindo suas subseções "### N.M".
+// Regra simples: qualquer linha começando com "#" ou "##" vira fronteira de
+// chunk (o texto até o próximo cabeçalho é o conteúdo desse chunk), EXCETO
+// o título "# CAPÍTULO N — ..." (Parte B), que só define o contexto do
+// capítulo (fica gravado em cada chunk como "capitulo", mas não vira um
+// chunk próprio).
 //
 // Uso: node scripts/chunk-kb.js
 // Gera: netlify/functions/kb-chunks.json
@@ -85,21 +84,20 @@ for (let i = 0; i < lines.length; i++) {
     continue;
   }
 
-  const h2 = line.match(/^##\s+(.+?)\s*$/);
   const h1chapter = line.match(/^#\s+CAP[ÍI]TULO\s+\d+\s*[—-]\s*(.+?)\s*$/i);
-  const h1plain = line.match(/^#\s+(\d+\.\s+.+?)\s*$/); // ex.: "# 2. HISTÓRIA DE SABARÁ" (Parte C)
+  const anyHeading = line.match(/^#{1,2}\s+(.+?)\s*$/);
 
-  if (h2) {
-    flushChunk();
-    currentHeading = h2[1].trim();
-    continue;
-  }
-  if (h1chapter || h1plain) {
+  if (h1chapter) {
     // título do capítulo vira contexto, não um chunk próprio; reseta a
-    // categoria/palavras-chave herdadas de um capítulo anterior (Parte B)
+    // categoria/palavras-chave herdadas de um capítulo anterior
     flushChunk();
     currentHeading = null;
-    currentChapterMeta = { titulo: (h1chapter ? h1chapter[1] : h1plain[1]).trim(), categoria: null, palavras_chave: [] };
+    currentChapterMeta = { titulo: h1chapter[1].trim(), categoria: null, palavras_chave: [] };
+    continue;
+  }
+  if (anyHeading) {
+    flushChunk();
+    currentHeading = anyHeading[1].trim();
     continue;
   }
 
