@@ -87,17 +87,19 @@ for (let i = 0; i < lines.length; i++) {
 
   const h2 = line.match(/^##\s+(.+?)\s*$/);
   const h1chapter = line.match(/^#\s+CAP[ÍI]TULO\s+\d+\s*[—-]\s*(.+?)\s*$/i);
+  const h1plain = line.match(/^#\s+(\d+\.\s+.+?)\s*$/); // ex.: "# 2. HISTÓRIA DE SABARÁ" (Parte C)
 
   if (h2) {
     flushChunk();
     currentHeading = h2[1].trim();
     continue;
   }
-  if (h1chapter) {
-    // título do capítulo vira contexto, não um chunk próprio
+  if (h1chapter || h1plain) {
+    // título do capítulo vira contexto, não um chunk próprio; reseta a
+    // categoria/palavras-chave herdadas de um capítulo anterior (Parte B)
     flushChunk();
     currentHeading = null;
-    currentChapterMeta.titulo = currentChapterMeta.titulo || h1chapter[1].trim();
+    currentChapterMeta = { titulo: (h1chapter ? h1chapter[1] : h1plain[1]).trim(), categoria: null, palavras_chave: [] };
     continue;
   }
 
