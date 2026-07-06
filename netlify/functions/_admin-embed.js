@@ -6,13 +6,6 @@ const chunks = require("./kb-chunks.json");
 
 const EMBED_MODEL = "gemini-embedding-001";
 const DIMENSIONS = 768;
-const BATCH_SIZE = 50; // batches menores para evitar timeout da function
-
-function chunkArray(arr, size) {
-  const out = [];
-  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));
-  return out;
-}
 
 async function embedBatch(batch, apiKey) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${EMBED_MODEL}:batchEmbedContents?key=${apiKey}`;
@@ -40,12 +33,19 @@ exports.handler = async (event) => {
     return { statusCode: 500, body: JSON.stringify({ error: "GEMINI_API_KEY não configurada." }) };
   }
 
-  const batches = chunkArray(chunks, BATCH_SIZE);
+  // processa só uma fatia por chamada (offset/limit), para respeitar a cota
+  // por minuto do free tier — quem chama espaça as chamadas no tempo.
+  const params = event.queryStringParameters || {};
+  const offset = parseInt(params.offset || "0", 10);
+  const limit = parseInt(params.limit || "80", 10);
+  const slice = chunks.slice(offset, offset + limit);
+
+  if (slice.length === 0) {
+    return { statusCode: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify([]) };
+  }
 
   try {
-    const results = await Promise.all(batches.map((b) => embedBatch(b, apiKey)));
-    const withEmbeddings = results.flat();
-
+    const withEmbeddings = await embedBatch(slice, apiKey);
     return {
       statusCode: 200,
       headers: { "Content-Type": "application/json" },
