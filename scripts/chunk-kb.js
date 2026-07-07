@@ -1,14 +1,6 @@
 // Divide a base de conhecimento consolidada em pedaços (chunks) semânticos
 // para uso em retrieval. Não chama nenhuma API — só parsing de texto.
 //
-// Regra simples: qualquer linha começando com "#" ou "##" vira fronteira de
-// chunk (o texto até o próximo cabeçalho é o conteúdo desse chunk), EXCETO
-// o título "# CAPÍTULO N — ..." (Parte B), que só define o contexto do
-// capítulo (fica gravado em cada chunk como "capitulo", mas não vira um
-// chunk próprio).
-//
-// Uso: node scripts/chunk-kb.js
-// Gera: netlify/functions/kb-chunks.json
 
 const fs = require("fs");
 const path = require("path");

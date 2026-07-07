@@ -1,10 +1,9 @@
 // Netlify Function: proxy seguro para a API do Gemini, com retrieval por
 // palavra-chave sobre a base de conhecimento de Sabará (sem embeddings, sem
-// chamada de API extra) e grounding via Google Search como fallback para o
+// chamada de API extra) e grounding pelo Google Search como fallback para o
 // que não estiver na base.
 //
-// A chave fica só aqui no servidor (variável de ambiente GEMINI_API_KEY),
-// nunca é enviada para o navegador do usuário.
+// A chave só aqui no servidor,
 
 const kbChunks = require("./kb-chunks.json");
 

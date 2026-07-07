@@ -325,15 +325,10 @@
 <script>
 /* =========================================================================
    CONFIGURAÇÃO DA API — GOOGLE GEMINI
-   A chave NÃO fica neste arquivo. O front-end chama a Netlify Function
-   /.netlify/functions/chat, que guarda o GEMINI_API_KEY como variável de
-   ambiente no servidor (Site settings > Environment variables no Netlify).
-   Veja netlify/functions/chat.js.
-   ========================================================================= */
+ guarda o GEMINI_API_KEY como variável de
+   ambiente no servidor .*/
 const CHAT_ENDPOINT = "/.netlify/functions/chat";
 
-// A base de conhecimento e a persona do assistente agora vivem no back-end
-// (netlify/functions/chat.js), que faz retrieval (RAG) sobre a base de
 // conhecimento de Sabará antes de chamar o Gemini. O front-end só envia o
 // histórico da conversa e a pergunta atual.
 
