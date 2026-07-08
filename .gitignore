@@ -1,0 +1,9 @@
+~$*
+node_modules/
+
+# Local Netlify folder
+.netlify
+
+# Variaveis de ambiente (chaves de API - NUNCA subir isso)
+.env
+.env.*
