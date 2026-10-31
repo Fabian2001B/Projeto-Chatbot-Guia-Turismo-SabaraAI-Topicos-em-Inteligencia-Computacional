@@ -8,7 +8,7 @@ Em Sabará convivem dois tipos de ônibus, que não devem ser confundidos:
    Horizonte e a outras cidades da região metropolitana. Usam o cartão
    **ÓTIMO** (bilhetagem eletrônica) e têm linhas numeradas começando
    com **49** (ex.: 4988, 4991, 4993...).
-2. **Ônibus municipais (Vinscol)** — circulam dentro do próprio município,
+2. **Ônibus municipais (Vinscol — sistema em transição em 2026, veja a atualização no arquivo de transporte 2026)** — circulam dentro do próprio município,
    ligando o Centro aos bairros e distritos. São operados pela empresa
    **Vinscol (Viação N. S. da Conceição Ltda.)** e identificados por
    números curtos (linha 01, 02, 03...), sem relação com a numeração do
@@ -35,7 +35,7 @@ Bairros como Nossa Senhora de Fátima, Mangueiras, Eucalipto, Ravena, Borba
 Gato e Nações Unidas também têm linhas próprias de/para o Terminal São
 Gabriel ou direto para BH (números na faixa 4600–4930).
 
-## Linhas municipais (Vinscol) — dentro de Sabará
+## Linhas municipais (Vinscol) — dentro de Sabará (HISTÓRICO: contrato da Vinscol encerrado em 2026; ver "Transporte público de Sabará em 2026")
 
 Ligam o Centro e a região da Siderúrgica aos bairros e distritos:
 
@@ -59,7 +59,7 @@ Carneiro, Fátima e Ravena).
 - Vem de BH? → procura uma linha 49xx (BH/Sabará), várias passam pelo
   Terminal São Gabriel.
 - Quer ir para Caeté? → linha 4970 (Sabará/Caeté), saindo de Roça Grande.
-- Já está em Sabará e quer ir a um bairro/distrito? → é a Vinscol (linhas
-  01 a 10), sistema separado do Move.
+- Já está em Sabará e quer ir a um bairro/distrito? → sistema municipal (historicamente Vinscol, linhas
+  01 a 10; em 2026 em transição, com vans do Transporte Suplementar), separado do Move.
 - Horários exatos mudam com frequência — o ideal é sempre confirmar no
-  aplicativo Moovit ou no site da Prefeitura antes de sair de casa.
+  Sou Sabará (app.sousabara.com.br/mobilidade/onibus) antes de sair de casa.

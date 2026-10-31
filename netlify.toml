@@ -1,5 +1,7 @@
 [build]
-  publish = "."
+  # Só a pasta public/ é servida. kb/, scripts/, docs/ e os JSONs de embeddings
+  # ficam fora do site (antes publish = "." expunha tudo isso na internet).
+  publish = "public"
   functions = "netlify/functions"
 
 [functions]

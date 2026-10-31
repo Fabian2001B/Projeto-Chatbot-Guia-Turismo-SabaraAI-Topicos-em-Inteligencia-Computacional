@@ -1,4 +1,11 @@
 {
+  "name": "sabaraai",
+  "private": true,
+  "scripts": {
+    "build:kb": "node scripts/chunk-kb.js && node scripts/embed-kb.js",
+    "build:transporte": "node scripts/build-transporte.js",
+    "test": "node --test tests/chat.test.js"
+  },
   "dependencies": {
     "dotenv": "^17.4.2"
   }

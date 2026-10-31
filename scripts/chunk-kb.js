@@ -111,6 +111,32 @@ for (let i = 0; i < lines.length; i++) {
 }
 flushChunk();
 
+// Chunks muito curtos (ex.: "Chafarizes" com 2 frases) embeddam mal e poluem o
+// ranking. Aqui eles são anexados ao chunk anterior do mesmo capítulo (o
+// "tópico pai"), desde que o resultado não passe de MAX_MERGED caracteres.
+// O cabeçalho do chunk curto continua no texto, então as palavras dele ainda
+// são encontradas. Os ids são renumerados no final.
+const MIN_CHARS = 200;
+const MAX_MERGED = 3500;
+const merged = [];
+for (const c of chunks) {
+  const prev = merged[merged.length - 1];
+  if (
+    prev &&
+    c.text.length < MIN_CHARS &&
+    prev.capitulo === c.capitulo &&
+    prev.text.length + c.text.length + 2 <= MAX_MERGED
+  ) {
+    prev.text = `${prev.text}\n\n${c.text}`;
+  } else {
+    merged.push({ ...c });
+  }
+}
+merged.forEach((c, i) => { c.id = `chunk_${String(i + 1).padStart(3, "0")}`; });
+console.log(`Chunks antes da fusão: ${chunks.length} | depois: ${merged.length}`);
+chunks.length = 0;
+chunks.push(...merged);
+
 fs.mkdirSync(path.dirname(OUT), { recursive: true });
 fs.writeFileSync(OUT, JSON.stringify(chunks, null, 2), "utf-8");
 

@@ -128,8 +128,6 @@ Cada uma dessas igrejas será detalhada em capítulo próprio.
 - Museu do Ouro  
 - Museu de Arte Sacra  
   
-Também receberão documentação individual.  
-  
 ---  
   
 ## Casarões  

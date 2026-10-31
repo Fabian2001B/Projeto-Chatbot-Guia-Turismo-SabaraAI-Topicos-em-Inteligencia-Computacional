@@ -1,0 +1,24 @@
+{
+  "fonte": {
+    "nome": "EXEMPLO (dados fictícios, só para mostrar o formato)",
+    "url": "https://exemplo.invalid/linhas",
+    "autorizacao": "descreva aqui de quem e quando veio a permissão (e-mail, data)"
+  },
+  "linhas": [
+    {
+      "codigo": "X01",
+      "nome": "Ponto Alfa x Ponto Beta (linha fictícia)",
+      "categoria": "suplementar",
+      "itinerario": ["Ponto Alfa", "Rua Fictícia", "Ponto Beta"],
+      "atualizado_em": "2026-01-01",
+      "url": "https://exemplo.invalid/linhas/x01",
+      "horarios": [
+        { "dias": "util",    "saida": "Ponto Alfa", "horas": ["06:00", "06:30", "07:00"] },
+        { "dias": "util",    "saida": "Ponto Beta", "horas": ["06:15", "06:45", "07:15"] },
+        { "dias": "sabado",  "saida": "Ponto Alfa", "horas": ["07:00", "09:00"] },
+        { "dias": "domingo", "saida": "Ponto Alfa", "horas": ["08:00"] }
+      ],
+      "observacoes": "Exemplo. Apague este arquivo de exemplo quando tiver os dados reais em linhas.json."
+    }
+  ]
+}

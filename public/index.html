@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Guia de Sabará — Chatbot Turístico</title>
 
 <!-- PWA -->
@@ -205,6 +205,13 @@
 
   .msg.bot a:hover{
     opacity: 0.8;
+  }
+
+  .msg.bot .fontes{
+    font-size:11.5px;
+    margin-top:6px;
+    opacity:0.85;
+    font-family:'Trebuchet MS', sans-serif;
   }
 
   .msg.user{
@@ -432,10 +439,10 @@
       </div>
     </div>
 
-    <div class="chat-area" id="chatArea">
+    <div class="chat-area" id="chatArea" role="log" aria-live="polite" aria-label="Conversa com o Guia de Sabará">
       <div class="msg bot">
         <span class="tag">Guia de Sabará</span>
-        Boa tarde! Sou o assistente turístico de Sabará (MG) 🏛️🫐 — a "Terra da Jabuticaba", que também guarda um dos conjuntos de Barroco Mineiro mais ricos do Brasil. Posso contar sobre suas igrejas setecentistas, o Museu do Ouro, o Teatro Municipal, o Festival da Jabuticaba e muito mais. O que você quer descobrir?
+        <span id="saudacao">Olá</span>! Sou o assistente turístico de Sabará (MG) 🏛️🫐 — a "Terra da Jabuticaba", que também guarda um dos conjuntos de Barroco Mineiro mais ricos do Brasil. Posso contar sobre suas igrejas setecentistas, o Museu do Ouro, o Teatro Municipal, o Festival da Jabuticaba e muito mais. O que você quer descobrir?
       </div>
     </div>
 
@@ -449,8 +456,8 @@
     </div>
 
     <div class="input-bar">
-      <input type="text" id="userInput" placeholder="Pergunte sobre Sabará..." autocomplete="off">
-      <button class="send-btn" id="sendBtn" title="Enviar">➤</button>
+      <input type="text" id="userInput" placeholder="Pergunte sobre Sabará..." autocomplete="off" maxlength="500" aria-label="Sua pergunta sobre Sabará">
+      <button class="send-btn" id="sendBtn" title="Enviar" aria-label="Enviar pergunta">➤</button>
     </div>
   </div>
 </div>
@@ -470,7 +477,15 @@ const userInput = document.getElementById('userInput');
 const sendBtn = document.getElementById('sendBtn');
 const chips = document.getElementById('chips');
 
-let historico = []; // guarda o histórico da conversa para dar contexto ao modelo
+let historico = []; // histórico (pares pergunta/resposta que deram certo)
+
+// saudação conforme a hora do dia do usuário
+(function saudacao(){
+  const h = new Date().getHours();
+  const t = h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+  const el = document.getElementById('saudacao');
+  if(el) el.textContent = t;
+})();
 
 // Escapa HTML bruto (segurança) e depois converte uma sintaxe simples de
 // Markdown (links, negrito, quebras de linha) em HTML real. O Gemini às
@@ -492,11 +507,25 @@ function formatBotText(text) {
     .replace(/\n/g, "<br>");
 }
 
-function addMessage(text, sender, tag){
+function addMessage(text, sender, tag, sources){
   const div = document.createElement('div');
   div.className = `msg ${sender}`;
   if(sender === 'bot'){
     div.innerHTML = `<span class="tag">${tag || 'Guia de Sabará'}</span>${formatBotText(text)}`;
+    const validas = (sources || []).filter((s) => /^https?:\/\//.test(s.url || ''));
+    if(validas.length){
+      const box = document.createElement('div');
+      box.className = 'fontes';
+      box.append('Fontes: ');
+      validas.forEach((s, i) => {
+        const a = document.createElement('a');
+        a.href = s.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = s.title || s.url;
+        box.append(a);
+        if(i < validas.length - 1) box.append(' · ');
+      });
+      div.appendChild(box);
+    }
   } else {
     div.textContent = text;
   }
@@ -519,43 +548,53 @@ function hideTyping(){
   if(el) el.remove();
 }
 
-async function askGemini(pergunta){
-  const contents = [
-    ...historico,
-    { role: "user", parts: [{ text: pergunta }] }
-  ];
+// O servidor só usa as últimas mensagens; mandar mais só gasta cota.
+const MAX_HISTORICO = 10;
 
-  const response = await fetch(CHAT_ENDPOINT, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contents })
-  });
-
-  const data = await response.json();
-
-  if(!response.ok){
-    const msg = data?.error?.message || data?.error || JSON.stringify(data);
-    throw new Error(`Erro no servidor (${response.status}): ${msg}`);
+async function askGuia(contents){
+  if(!navigator.onLine) throw new Error('Você está sem internet. Conecte-se e tente de novo.');
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 30000);
+  try{
+    const response = await fetch(CHAT_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents }),
+      signal: ctl.signal
+    });
+    let data = null;
+    try{ data = await response.json(); }catch{ /* resposta sem JSON */ }
+    if(!response.ok) throw new Error((data && data.error) || `Erro no servidor (${response.status}).`);
+    if(!data || !data.text) throw new Error('Não consegui gerar uma resposta agora. Tente novamente.');
+    return { text: data.text, sources: data.sources || [] };
+  } catch(err){
+    if(err.name === 'AbortError') throw new Error('A resposta demorou demais. Tente de novo.');
+    throw err;
+  } finally{
+    clearTimeout(timer);
   }
-
-  const resposta = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  return resposta || "Não consegui gerar uma resposta agora. Tente novamente.";
 }
 
 async function enviarPergunta(pergunta){
-  if(!pergunta.trim()) return;
+  pergunta = (pergunta || '').trim();
+  if(!pergunta || sendBtn.disabled) return;
 
   addMessage(pergunta, 'user');
-  historico.push({ role: "user", parts: [{ text: pergunta }] });
   userInput.value = "";
   sendBtn.disabled = true;
   showTyping();
 
+  // A pergunta atual vai uma única vez (antes ela era enviada duplicada).
+  const pergUser = { role: "user", parts: [{ text: pergunta }] };
+  const contents = [...historico.slice(-MAX_HISTORICO), pergUser];
+
   try{
-    const resposta = await askGemini(pergunta);
+    const { text, sources } = await askGuia(contents);
     hideTyping();
-    addMessage(resposta, 'bot');
-    historico.push({ role: "model", parts: [{ text: resposta }] });
+    addMessage(text, 'bot', null, sources);
+    // só entra no histórico o par que deu certo (erro não deixa turno órfão)
+    historico.push(pergUser, { role: "model", parts: [{ text }] });
+    if(historico.length > MAX_HISTORICO * 2) historico.splice(0, historico.length - MAX_HISTORICO * 2);
   } catch(err){
     hideTyping();
     addMessage(`⚠️ ${err.message}`, 'bot', 'Aviso');
@@ -568,7 +607,7 @@ async function enviarPergunta(pergunta){
 
 sendBtn.addEventListener('click', () => enviarPergunta(userInput.value));
 userInput.addEventListener('keydown', (e) => {
-  if(e.key === 'Enter') enviarPergunta(userInput.value);
+  if(e.key === 'Enter' && !e.isComposing) enviarPergunta(userInput.value);
 });
 chips.addEventListener('click', (e) => {
   const chip = e.target.closest('.chip');

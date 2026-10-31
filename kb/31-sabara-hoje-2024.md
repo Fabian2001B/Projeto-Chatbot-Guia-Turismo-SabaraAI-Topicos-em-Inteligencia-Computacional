@@ -45,7 +45,7 @@ Administração 2021-2024 ou 2025-2028
 
 Prefeito:
 
-Nome do atual prefeito
+(informação não verificada nesta base — não afirmar nome do prefeito)
 Partido
 Principais propostas e realizações
 Vice-Prefeito:
