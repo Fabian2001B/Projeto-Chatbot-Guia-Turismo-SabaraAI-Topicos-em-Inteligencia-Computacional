@@ -17,12 +17,12 @@ Estado: Minas Gerais
 Região: Metropolitana de Belo Horizonte
 Fundação: 17 de julho de 1838 (emancipação política)
 Gentílico: Sabarense
-Área: 304,919 km²
-População estimada: aproximadamente 140.000 habitantes (2024)
-Densidade demográfica: cerca de 430 hab/km²
+Área: 302,453 km² (IBGE)
+População: 129.380 habitantes no Censo 2022 (IBGE); estimativa de 134.576 em 2025
+Densidade demográfica: 427,77 hab/km² (Censo 2022)
 CEP: 34500-000
 Código IBGE: 3156700
-Distância de Belo Horizonte: 25 km
+Distância de Belo Horizonte: cerca de 20 km pela estrada (de 18 a 25 km, conforme a rota; cerca de 14 km em linha reta)
 ## 1.2 Significado do Nome
 O nome "Sabará" tem origem controversa. Existem várias teorias:
 
@@ -49,13 +49,13 @@ A história de Sabará começa efetivamente com as expedições bandeirantes no 
 Fernão Dias Paes Leme (1674): Conhecido como "Caçador de Esmeraldas", atravessou a região
 Borba Gato (1674-1682): Genro de Fernão Dias, explorou intensamente a área
 Antônio Rodrigues Arzão (1693): Descobriu ouro no Rio das Velhas
-Borba Gato (1700): Fundou o Arraial da Roça Grande, origem de Sabará
+Borba Gato (por volta de 1700): fixou o Arraial da Roça Grande, origem de Sabará. A data mais citada para a chegada dos bandeirantes e a origem do povoado é 1674 (entre 1672 e 1678)
 O Descobrimento do Ouro (1693-1700)
 Em 1693, o bandeirante Antônio Rodrigues Arzão descobriu ouro nas margens do Rio das Velhas, dando início à corrida do ouro na região. A notícia espalhou-se rapidamente, atraindo milhares de aventureiros, comerciantes e escravizados para a área.
 
 ## 2.2 O Arraial de Sabará e a Formação da Vila (1700-1720)
 Arraial da Roça Grande (1700-1711)
-Manuel de Borba Gato, superintendente das minas do Rio das Velhas, fundou o Arraial da Roça Grande por volta de 1700. O arraial cresceu rapidamente devido à:
+Manuel de Borba Gato, superintendente das minas do Rio das Velhas, fundou o Arraial da Roça Grande por volta de 1700, consolidando o povoamento iniciado com a bandeira de 1674. O arraial cresceu rapidamente devido à:
 
 Riqueza aurífera excepcional
 Localização estratégica às margens do Rio das Velhas

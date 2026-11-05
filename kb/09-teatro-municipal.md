@@ -2,7 +2,7 @@
   
 ## 9.1 Apresentação  
   
-O Teatro Municipal de Sabará é um dos mais importantes espaços culturais do município e um dos teatros históricos de Minas Gerais. Sua existência demonstra que Sabará não foi apenas um centro minerador durante o período colonial e imperial, mas também uma cidade que valorizava manifestações artísticas, musicais e literárias.  
+O Teatro Municipal de Sabará (antiga Casa de Ópera) é um dos mais importantes espaços culturais do município e o segundo teatro mais antigo do Brasil em atividade, com mais de 200 anos. Sua existência demonstra que Sabará não foi apenas um centro minerador durante o período colonial e imperial, mas também uma cidade que valorizava manifestações artísticas, musicais e literárias.  
   
 Ao longo de sua história, o teatro recebeu apresentações musicais, peças dramáticas, concertos, eventos cívicos, encontros políticos e festividades religiosas, tornando-se um importante ponto de encontro da população sabarense.  
   

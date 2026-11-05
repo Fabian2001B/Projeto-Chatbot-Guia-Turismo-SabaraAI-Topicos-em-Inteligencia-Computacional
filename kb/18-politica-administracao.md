@@ -246,15 +246,14 @@ Demandas crescentes da população
 Problemas ambientais
 Segurança pública
 Mobilidade urbana
-## 10.9 Gestão Atual (2024)
-(Informações a serem verificadas e atualizadas)
+## 10.9 Gestão Atual (2025–2028)
 
 Prefeito Atual:
 
-Nome: [Verificar atual]
-Partido: [Verificar]
-Vice-Prefeito: [Verificar]
-Início do mandato: Janeiro de 2021 ou 2025
+Nome: Sargento Rodolfo (Rodolfo Tadeu da Silva), conforme o IBGE Cidades
+Partido: Republicanos
+Vice-Prefeito: não confirmado nesta base
+Início do mandato: janeiro de 2025 (mandato 2025–2028)
 Prioridades da Gestão:
 
 Saúde pública (especialmente pós-COVID-19)

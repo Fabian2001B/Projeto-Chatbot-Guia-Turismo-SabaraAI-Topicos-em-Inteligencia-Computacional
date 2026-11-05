@@ -88,12 +88,18 @@ function createRetriever({ chunks, embeddings = {}, meta = null, semanticWeight 
     if (embed && semanticCount > 0) {
       try { qv = await embed(question); } catch { qv = null; }
     }
+    // similaridade normalizada pela faixa real (min-max), como a palavra-chave:
+    // com (cos+1)/2 quase todo chunk ficava entre 0,75 e 0,85 e a parte
+    // semântica quase não separava os trechos (ver eval/resultados)
+    const sims = qv ? vectors.map((v) => (v ? cosine(qv, v) : null)) : [];
+    const valid = sims.filter((x) => x !== null);
+    const lo = Math.min(...valid), span = Math.max(...valid) - lo || 1;
     const scored = chunks.map((c, i) => {
       const k = kw[i] / maxKw;
       if (!qv) return { c, score: k, k, s: 0 };
       // chunk sem vetor válido: só palavra-chave, sem ser penalizado pela metade
-      if (!vectors[i]) return { c, score: k, k, s: 0 };
-      const s = (cosine(qv, vectors[i]) + 1) / 2;
+      if (sims[i] === null) return { c, score: k, k, s: 0 };
+      const s = (sims[i] - lo) / span;
       return { c, score: (1 - semanticWeight) * k + semanticWeight * s, k, s };
     });
     return scored.filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, topK).map((x) => ({ ...x.c, score: x.score }));

@@ -99,15 +99,15 @@
 - **Apelidos/títulos:** "Mãe da Capital do Estado" (primeiro povoado colonial de Minas Gerais), "Fidelíssima" (título dado por D. Pedro I em 1823), "Terra da Jabuticaba"  
 - **Estado:** Minas Gerais  
 - **Região:** Região Metropolitana de Belo Horizonte (RMBH)  
-- **Distância da capital:** cerca de 19–20 km de Belo Horizonte  
+- **Distância da capital:** cerca de 20 km pela estrada (de 18 a 25 km, conforme a rota; cerca de 14 km em linha reta) de Belo Horizonte  
 - **Fundação (arraial):** entre 1672 e 1674 (data mais aceita: 1674), por bandeirantes ligados a Fernão Dias Paes e seu genro Borba Gato  
 - **Elevação a Vila:** 17 de julho de 1711 — **esta é a data-base do aniversário oficial da cidade**  
 - **Elevação a Cidade:** 1838  
 - **Área territorial:** aprox. 302 km²  
-- **População:** ordem de 130 mil habitantes (Censo/estimativas IBGE; a cidade cresceu bastante desde os ~126 mil do Censo 2010 — confirmar número exato no IBGE Cidades antes de citar como precisa) 🔶  
+- **População:** 129.380 habitantes no Censo 2022 (IBGE); estimativa do IBGE para 2025: 134.576 habitantes. No Censo 2010 eram cerca de 126 mil.  
 - **Distritos:** Ravena, Carvalho de Brito e Mestre Caetano (além da sede e diversos bairros históricos como Centro Histórico, Pompéu, Arraial Velho, Roça Grande, Terra Santa, Siderúrgica, Nações Unidas)  
 - **Rios principais:** Rio Sabará (ou Sabará-Caeté) e Rio das Velhas  
-- **Prefeito atual (mandato 2025–2028):** Rodolfo Silva II, conhecido como **"Sargento Rodolfo"** 🔶  
+- **Prefeito atual (mandato 2025–2028):** **Sargento Rodolfo** (Rodolfo Tadeu da Silva, Republicanos), conforme o IBGE Cidades  
   
 ---  
   
@@ -141,7 +141,7 @@ Hoje Sabará é um dos principais destinos de turismo histórico e cultural de M
   
 ## 3. GEOGRAFIA  
   
-- Localizada na Região Metropolitana de Belo Horizonte, a cerca de 19 km da capital.  
+- Localizada na Região Metropolitana de Belo Horizonte, a cerca de 20 km da capital pela estrada.  
 - Cortada pelo **Rio Sabará** (também chamado Sabará-Caeté) e banhada pelo **Rio das Velhas**, além de diversos córregos e nascentes — os cursos d'água têm papel simbólico central na fundação e na mineração da cidade.  
 - Relevo com serras e morros típicos do Quadrilátero Ferrífero; proximidade com áreas de mata atlântica remanescente.  
 - Possui áreas de **turismo de aventura e esportivo**: caminhadas, ciclismo, trekking e escalada (boulder).  
@@ -152,7 +152,7 @@ Hoje Sabará é um dos principais destinos de turismo histórico e cultural de M
   
 ## 4. POLÍTICA E ADMINISTRAÇÃO  
   
-- **Prefeito (mandato 2025–2028):** Rodolfo Silva II, "Sargento Rodolfo", eleito com 41.204 votos. 🔶  
+- **Prefeito (mandato 2025–2028):** Sargento Rodolfo (Rodolfo Tadeu da Silva, Republicanos), eleito com 41.204 votos. 🔶  
 - Sede da Prefeitura: **Rua Marquês de Sapucaí, 317 – Centro, Sabará – MG**, CEP 34505-600. Telefone: (31) 3672-7672. 🔶  
 - O Paço Municipal também ocupa o histórico **Solar do Padre Correia** (Rua Dom Pedro II), construído em 1773, com escadaria de jacarandá e talha da 3ª fase do barroco mineiro — já hospedou D. Pedro I e D. Pedro II.  
 - Estrutura de secretarias inclui, entre outras, Secretaria Municipal de Cultura, de Turismo, de Saúde e de Planejamento, Desenvolvimento e Gestão.  
@@ -199,7 +199,7 @@ Maior escultor, entalhador e arquiteto do Brasil Colonial, filho de um arquiteto
   
 ### 6.4 Outros marcos históricos e culturais  
 - **Teatro Municipal de Sabará** (antiga Casa de Ópera) — o **segundo teatro mais antigo do Brasil em atividade**, com mais de 200 anos, influência dos teatros ingleses do reinado de Elizabeth I.  
-- **Museu do Ouro** — funciona na antiga Casa de Intendência/Casa de Fundição; guarda acervo do Ciclo do Ouro, biblioteca especializada e arquivo histórico. Endereço: Rua Borba Gato, 7, Sabará – MG. 🔶 (Houve período de reforma/reabertura — vale confirmar horário de funcionamento atualizado antes de recomendar visita.)  
+- **Museu do Ouro** — funciona na antiga Casa de Intendência/Casa de Fundição; guarda acervo do Ciclo do Ouro, biblioteca especializada e arquivo histórico. Endereço: Rua da Intendência, s/n, Centro, Sabará – MG, CEP 34505-480 (conforme o IBRAM; o museu tem um anexo na Rua Borba Gato, 71). (Houve período de reforma/reabertura — vale confirmar horário de funcionamento atualizado antes de recomendar visita.)  
 - **Chafariz do Kaquende** (1757) e outros chafarizes históricos.  
 - **Solar do Padre Correia** — hoje sede da Prefeitura.  
 - **TV Muro** — curiosidade: apontada como a menor estação de televisão do mundo, sediada em Sabará.  
@@ -227,7 +227,7 @@ Para quem tem mais tempo: distritos de **Ravena** (banana, festas populares) e *
   
 ## 8. COMO CHEGAR / MOBILIDADE  
   
-- **De Belo Horizonte:** aproximadamente 30–40 minutos de carro (trânsito variável), cerca de 19–20 km via BR-262 ou Av. Cristiano Machado / Linha Verde, dependendo do bairro de origem em BH.  
+- **De Belo Horizonte:** aproximadamente 30–40 minutos de carro (trânsito variável), cerca de 18–23 km via BR-262 ou Av. Cristiano Machado / Linha Verde, dependendo do bairro de origem em BH.  
 - **Transporte público:** existem linhas de ônibus metropolitanas que ligam BH a Sabará (recomenda-se ao usuário consultar a empresa de transporte metropolitano vigente, já que linhas e concessionárias podem mudar). 🔶  
 - **De carro, dica prática:** para quem vem de BH só para o passeio, sair depois das 9h evita o trânsito de pico; o Centro Histórico tem ruas estreitas e de paralelepípedo — estacionar nas bordas do centro e caminhar costuma ser mais tranquilo.  
 - **Dentro da cidade:** o Centro Histórico é compacto e ótimo para caminhar; os distritos (Ravena, Pompéu, Roça Grande) exigem carro ou transporte por app/local.  
@@ -243,7 +243,7 @@ O aniversário oficial de Sabará é **17 de julho**, celebrando a elevação do
 > 🔶 **Sobre o show de Dilsinho em 17/07/2026:** não encontrei confirmação oficial (site da Prefeitura, Câmara ou grande imprensa) dessa atração para a edição de 2026 no momento em que este documento foi montado. Isso **não significa que a informação esteja errada** — pode ser um anúncio muito recente ou local que ainda não apareceu nas fontes que consultei. **Recomendo fortemente verificar diretamente no site/redes oficiais da Prefeitura de Sabará (site.sabara.mg.gov.br) ou no Instagram da Prefeitura antes de divulgar essa informação no chatbot como certa**, e ajustar este documento com a fonte oficial assim que você confirmar.  
   
 ### 9.2 Outros eventos fixos e tradicionais  
-- **Festival da Jabuticaba** — geralmente em novembro, no Centro Histórico; um dos maiores festivais gastronômicos do gênero no Brasil, celebrando a jabuticaba, fruta-símbolo da cidade (o "ouro negro" de Sabará). Já passou de 30 edições.  
+- **Festival da Jabuticaba** — em novembro, no Centro Histórico (a 39ª edição foi em novembro de 2025); um dos maiores festivais gastronômicos do gênero no Brasil, celebrando a jabuticaba, fruta-símbolo da cidade (o "ouro negro" de Sabará).  
 - **Festival do Ora-pro-nóbis** — geralmente em maio, no distrito de Pompéu, celebrando essa hortaliça típica da culinária afro-mineira local.  
 - **Festival da Banana** — no distrito de Ravena.  
 - **Carnaval de Sabará** — um dos carnavais de rua mais tradicionais de Minas Gerais, com blocos históricos (ex.: Panterinhas das Nações, no bairro Nações Unidas) e blocos caricatos no Centro Histórico; costuma ocorrer na mesma semana do Carnaval nacional (fevereiro), reunindo decenas de milhares de pessoas.  

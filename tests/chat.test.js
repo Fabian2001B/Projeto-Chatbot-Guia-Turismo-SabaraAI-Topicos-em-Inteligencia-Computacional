@@ -13,7 +13,7 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { sanitizeContents, rateLimit, originAllowed } = require("../netlify/functions/lib/guard");
 const T = require("../netlify/functions/lib/transport");
-const { buildRetrievalQuery } = require("../netlify/functions/lib/retrieval");
+const { buildRetrievalQuery, createRetriever, hashOf } = require("../netlify/functions/lib/retrieval");
 const { handler } = require("../netlify/functions/chat");
 
 const u = (t) => ({ role: "user", parts: [{ text: t }] });
@@ -54,6 +54,17 @@ test("origem: respeita ALLOWED_ORIGINS", () => {
 test("consulta: pergunta curta herda a anterior", () => {
   assert.match(buildRetrievalQuery("e o horário?", "Museu do Ouro"), /Museu do Ouro/);
   assert.strictEqual(buildRetrievalQuery("Qual a história da Igreja do Carmo em Sabará?", "x"), "Qual a história da Igreja do Carmo em Sabará?");
+});
+test("busca: semântica normalizada pela faixa real separa trechos com cosseno parecido", async () => {
+  // cossenos 0,80 / 0,95 / 0,78: com (cos+1)/2 viravam 0,90 / 0,975 / 0,89
+  const chunks = [{ id: "a", titulo: "A", text: "alfa" }, { id: "b", titulo: "B", text: "beta" }, { id: "c", titulo: "C", text: "gama" }];
+  const vec = (cos) => [cos, Math.sqrt(1 - cos * cos)];
+  const embeddings = { a: vec(0.8), b: vec(0.95), c: vec(0.78) };
+  const meta = Object.fromEntries(chunks.map((c) => [c.id, hashOf(c)]));
+  const r = createRetriever({ chunks, embeddings, meta, semanticWeight: 0.5 });
+  const top = await r.retrieve("zzz", { embed: async () => [1, 0], topK: 3 });
+  assert.deepStrictEqual(top.map((c) => c.id), ["b", "a"]); // o de menor cosseno fica com 0 e sai
+  assert.ok(Math.abs(top[0].score - 0.5) < 1e-9, "o mais parecido recebe o peso semântico inteiro");
 });
 
 // ---------- transporte (linhas FICTÍCIAS) ----------

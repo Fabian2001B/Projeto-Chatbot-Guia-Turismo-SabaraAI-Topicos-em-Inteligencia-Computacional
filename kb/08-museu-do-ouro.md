@@ -2,7 +2,7 @@
   
 ## 8.1 Apresentação  
   
-O Museu do Ouro é um dos principais patrimônios históricos e culturais de Sabará. Instalado na antiga Casa da Intendência e Fundição, o museu preserva a memória do Ciclo do Ouro em Minas Gerais e permite compreender como funcionava a administração portuguesa durante o período colonial.  
+O Museu do Ouro é um dos principais patrimônios históricos e culturais de Sabará. Instalado na antiga Casa da Intendência e Fundição e administrado pelo Instituto Brasileiro de Museus (IBRAM), o museu preserva a memória do Ciclo do Ouro em Minas Gerais e permite compreender como funcionava a administração portuguesa durante o período colonial.  
   
 Mais do que um espaço expositivo, o museu representa um importante centro de preservação da história da mineração, da economia colonial, da sociedade mineradora e da ocupação do território mineiro.  
   
@@ -31,6 +31,10 @@ Instituto Brasileiro de Museus (IBRAM)
 **Instalação**  
   
 Antiga Casa de Intendência e Fundição  
+  
+**Endereço**  
+  
+Rua da Intendência, s/n, Centro, Sabará – MG, CEP 34505-480 (anexo na Rua Borba Gato, 71), conforme o IBRAM  
   
 **Proteção**  
   

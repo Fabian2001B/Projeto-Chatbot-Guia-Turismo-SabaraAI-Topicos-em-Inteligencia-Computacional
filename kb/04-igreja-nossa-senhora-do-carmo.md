@@ -75,13 +75,11 @@ A iluminação natural valoriza os elementos artísticos presentes no templo.
   
 ---  
   
-# 4.6 Possível Relação com Aleijadinho  
+# 4.6 Aleijadinho na Igreja do Carmo  
   
-Diversos estudos apontam que elementos decorativos da igreja podem ter recebido influência de artistas ligados ao círculo de Antônio Francisco Lisboa, o Aleijadinho.  
+A Igreja do Carmo guarda obras de Antônio Francisco Lisboa, o Aleijadinho, com autoria documentada, o que é raro: o frontispício em pedra-sabão (com anjos sustentando o brasão da Ordem do Carmo), os púlpitos, o coro (com balaustrada e esculturas de atlantes) e as imagens de São João da Cruz e São Simão Stock.  
   
-Embora nem todas as obras possam ser atribuídas diretamente a ele, a Igreja do Carmo apresenta características comuns à produção artística mineira do período.  
-  
-Esse tema ainda é objeto de estudos por historiadores da arte.  
+É considerada a obra mais marcante do Aleijadinho em Sabará.  
   
 ---  
   
@@ -206,7 +204,7 @@ Sim. Está protegida pelo Instituto do Patrimônio Histórico e Artístico Nacio
   
 ## Existe relação com Aleijadinho?  
   
-Há estudos que indicam influência artística de seu círculo, embora nem todas as obras possam ser atribuídas diretamente ao mestre.  
+Sim. O Aleijadinho fez o frontispício em pedra-sabão, os púlpitos, o coro com os atlantes e as imagens de São João da Cruz e São Simão Stock, todos com autoria documentada.  
   
 ---  
   

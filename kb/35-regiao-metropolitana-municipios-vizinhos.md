@@ -33,8 +33,8 @@ UFMG no topo).
 
 ## Outros vizinhos, em resumo
 
-- **Belo Horizonte** — a capital mineira, a cerca de 19–20 km do centro de
-  Sabará; concentra hospitais, rodoviária e o grosso das linhas de ônibus
+- **Belo Horizonte** — a capital mineira, a cerca de 20 km do centro de
+  Sabará pela estrada (de 18 a 25 km, conforme a rota); concentra hospitais, rodoviária e o grosso das linhas de ônibus
   metropolitano.
 - **Nova Lima** — vizinha a sudeste, conhecida pela mineração (região do
   Quadrilátero Ferrífero) e por bairros nobres como Vila da Serra.
