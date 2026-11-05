@@ -31,3 +31,9 @@ Pipeline pronto (`kb/transporte/README.md`), mas SEM dados: os Termos do Sou Sab
 - Groq como fallback tem cota diária baixa em tokens: é reserva, não motor principal.
 - Orçamento por pergunta: 9 s no total, 4 s por tentativa do Gemini, 2,5 s sempre guardados para o Groq (antes dois timeouts do Gemini consumiam tudo e o Groq nunca era tentado).
 - Não testei contra a API real do Gemini/Groq (sem rede/chave no sandbox): só com respostas simuladas.
+
+## Avaliação (`npm run eval`)
+- `eval/perguntas.json`: 37 perguntas com fatos esperados (igrejas, museus, história, lendas, eventos, geografia, transporte, contexto), mais casos em que o guia deve admitir que não sabe, recusar tema fora de Sabará e resistir a injeção de prompt. `npm run eval -- --checar` confere se todo fato esperado existe na KB.
+- `scripts/eval.js` chama a function com os modelos reais e mede: fatos trazidos pela busca, fatos presentes na resposta, tempo e quem respondeu. Relatórios em `eval/resultados/`.
+- Primeira rodada (05/11/2026): 27/37 acertos, duas vezes seguidas (com falhas em perguntas diferentes: o modelo varia entre execuções). Os 8 trechos "Referências" da KB ocupavam vagas no top 6 da busca; tirá-los da busca levou a 30/37.
+- Achados na KB: fatos só nos resumos, não nos capítulos (IBRAM no Museu do Ouro, Aleijadinho no Carmo, prefeito, "Casa de Ópera" no Teatro); contradições (distância até BH 19-20 km x 25 km; população 126/130/140 mil; fundação 1674 x "por volta de 1700"; Festival da Jabuticaba "novembro" x "outubro a dezembro").

@@ -4,7 +4,8 @@
   "scripts": {
     "build:kb": "node scripts/chunk-kb.js && node scripts/embed-kb.js",
     "build:transporte": "node scripts/build-transporte.js",
-    "test": "node --test tests/chat.test.js"
+    "test": "node --test tests/chat.test.js",
+    "eval": "node scripts/eval.js"
   },
   "dependencies": {
     "dotenv": "^17.4.2"

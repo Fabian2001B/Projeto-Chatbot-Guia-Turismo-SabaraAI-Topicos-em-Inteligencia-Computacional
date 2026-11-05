@@ -5,7 +5,9 @@
 // anterior, se a atual for curta) -> busca híbrida na KB -> dados de linhas
 // de ônibus/van (se a pergunta for de transporte) -> modelo com fallback.
 
-const kbChunks = require("./kb-chunks.json");
+// seções "Referências" só listam fontes, mas citam Sabará/Prefeitura/IPHAN e
+// tomavam vagas do top-k na busca (ver eval/resultados)
+const kbChunks = require("./kb-chunks.json").filter((c) => !/^refer[eê]ncias$/i.test((c.titulo || "").trim()));
 let kbEmbeddings = {}, kbMeta = null, EMBED_MODEL = "gemini-embedding-001";
 try { kbEmbeddings = require("./kb-embeddings.json"); } catch {}
 try { kbMeta = require("./kb-embeddings-meta.json"); EMBED_MODEL = kbMeta.__model || EMBED_MODEL; } catch {}
