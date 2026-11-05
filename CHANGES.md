@@ -8,7 +8,7 @@
 5. Deploy. O site agora serve só `public/`.
 
 ## O que mudou
-- Modelo: `gemini-3.5-flash-lite` com fallback para `gemini-3.1-flash-lite` e depois Groq (cada modelo tem cota gratuita própria).
+- Modelo: `gemini-3.1-flash-lite` com fallback para `gemini-3.5-flash-lite` e depois Groq `qwen/qwen3.8-27b` (cada modelo tem cota gratuita própria). O 3.5 ficou em segundo porque vinha estourando o tempo por alta demanda; o `llama-3.3-70b-versatile` saiu da Groq.
 - Segurança: chave no header (não na URL); validação de entrada; limite por IP; checagem opcional de origem; erros sem detalhes do provedor.
 - Persona em `system_instruction`; conteúdo recuperado marcado como dado (anti prompt-injection).
 - Bug corrigido: a pergunta atual era enviada duplicada ao modelo.

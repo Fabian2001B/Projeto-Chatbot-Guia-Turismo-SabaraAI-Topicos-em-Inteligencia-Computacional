@@ -3,8 +3,8 @@
 // (429) ou está sobrecarregado (503) tentamos o próximo; por último o Groq,
 // se houver GROQ_API_KEY. A chave vai no cabeçalho, nunca na URL.
 
-const GEMINI_MODELS = (process.env.GEMINI_MODELS || "gemini-3.5-flash-lite,gemini-3.1-flash-lite").split(",").map((s) => s.trim()).filter(Boolean);
-const GROQ_MODEL = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+const GEMINI_MODELS = (process.env.GEMINI_MODELS || "gemini-3.1-flash-lite,gemini-3.5-flash-lite").split(",").map((s) => s.trim()).filter(Boolean);
+const GROQ_MODEL = process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
 const BUDGET_MS = Number(process.env.LLM_BUDGET_MS) || 9000;     // total por pergunta
 const ATTEMPT_MS = Number(process.env.LLM_ATTEMPT_MS) || 6500;   // por tentativa
 
