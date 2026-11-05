@@ -29,4 +29,5 @@ Pipeline pronto (`kb/transporte/README.md`), mas SEM dados: os Termos do Sou Sab
 - Rate limit é por instância (best-effort).
 - Embeddings seguem em `gemini-embedding-001` (desligamento previsto 14/05/2028); migrar para `gemini-embedding-2` é `EMBEDDING_MODEL=... npm run build:kb`, não testado.
 - Groq como fallback tem cota diária baixa em tokens: é reserva, não motor principal.
+- Orçamento por pergunta: 9 s no total, 4 s por tentativa do Gemini, 2,5 s sempre guardados para o Groq (antes dois timeouts do Gemini consumiam tudo e o Groq nunca era tentado).
 - Não testei contra a API real do Gemini/Groq (sem rede/chave no sandbox): só com respostas simuladas.

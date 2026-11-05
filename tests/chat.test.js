@@ -4,6 +4,10 @@ process.env.GROQ_API_KEY = "test-groq-key";
 process.env.RATE_LIMIT_PER_MIN = "1000";
 process.env.RATE_LIMIT_PER_HOUR = "10000";
 process.env.DEBUG_RETRIEVAL = "1";
+// orçamento curto para o teste de timeout não demorar
+process.env.LLM_BUDGET_MS = "4000";
+process.env.LLM_ATTEMPT_MS = "2200";
+process.env.LLM_GROQ_RESERVE_MS = "1600";
 
 const test = require("node:test");
 const assert = require("node:assert");
@@ -106,7 +110,8 @@ function mockFetch(plan) {
   global.fetch = async (url, opts = {}) => {
     calls.push({ url: String(url), opts });
     if (String(url).includes(":embedContent")) return new Response(JSON.stringify({ embedding: { values: Array(768).fill(0.01) } }), { status: 200 });
-    const step = plan.shift() || { status: 500, body: "{}" };
+    const step = (typeof plan === "function" ? plan(String(url)) : plan.shift()) || { status: 500, body: "{}" };
+    if (step.hang) return new Promise((_, reject) => opts.signal.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" }))));
     return new Response(typeof step.body === "string" ? step.body : JSON.stringify(step.body), { status: step.status });
   };
   return calls;
@@ -140,6 +145,13 @@ test("handler: 429 no primeiro modelo cai para o segundo modelo Gemini", async (
 });
 test("handler: Gemini esgotado cai para o Groq", async () => {
   const calls = mockFetch([{ status: 429, body: "{}" }, { status: 503, body: "{}" }, { status: 200, body: { choices: [{ message: { content: "resposta groq" } }] } }]);
+  const r = await handler(ev([u("Teatro Municipal")]));
+  assert.strictEqual(r.statusCode, 200);
+  assert.strictEqual(JSON.parse(r.body).provider, "groq");
+  assert.match(calls[calls.length - 1].url, /groq\.com/);
+});
+test("handler: Gemini travado (timeout) ainda deixa tempo para o Groq", async () => {
+  const calls = mockFetch((url) => (/groq\.com/.test(url) ? { status: 200, body: { choices: [{ message: { content: "resposta groq" } }] } } : { hang: true }));
   const r = await handler(ev([u("Teatro Municipal")]));
   assert.strictEqual(r.statusCode, 200);
   assert.strictEqual(JSON.parse(r.body).provider, "groq");

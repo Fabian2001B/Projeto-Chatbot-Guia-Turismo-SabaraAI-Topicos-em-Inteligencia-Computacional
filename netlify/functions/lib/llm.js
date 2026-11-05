@@ -6,7 +6,8 @@
 const GEMINI_MODELS = (process.env.GEMINI_MODELS || "gemini-3.1-flash-lite,gemini-3.5-flash-lite").split(",").map((s) => s.trim()).filter(Boolean);
 const GROQ_MODEL = process.env.GROQ_MODEL || "qwen/qwen3.8-27b";
 const BUDGET_MS = Number(process.env.LLM_BUDGET_MS) || 9000;     // total por pergunta
-const ATTEMPT_MS = Number(process.env.LLM_ATTEMPT_MS) || 6500;   // por tentativa
+const ATTEMPT_MS = Number(process.env.LLM_ATTEMPT_MS) || 4000;   // por tentativa
+const GROQ_RESERVE_MS = Number(process.env.LLM_GROQ_RESERVE_MS) || 2500; // guardado para o Groq quando o Gemini trava
 
 async function fetchTimeout(url, opts, ms) {
   const ctl = new AbortController();
@@ -62,13 +63,15 @@ async function generate({ system, groqSystem, contents, geminiKey, groqKey, sear
   const start = Date.now();
   const errors = [];
   const left = () => BUDGET_MS - (Date.now() - start);
+  // sem essa reserva, dois timeouts do Gemini consumiam o orçamento todo e o Groq nunca era tentado
+  const geminiLeft = () => left() - (groqKey ? GROQ_RESERVE_MS : 0);
 
   if (geminiKey) {
     for (const model of GEMINI_MODELS) {
-      if (left() < 1500) break;
+      if (geminiLeft() < 1500) break;
       for (const useSearch of search ? [true, false] : [false]) {
         try {
-          return await callGemini({ model, system, contents, apiKey: geminiKey, search: useSearch, ms: Math.min(ATTEMPT_MS, left()) });
+          return await callGemini({ model, system, contents, apiKey: geminiKey, search: useSearch, ms: Math.min(ATTEMPT_MS, geminiLeft()) });
         } catch (e) {
           errors.push(e);
           console.error("[llm]", e.name === "AbortError" ? `gemini ${model} timeout` : e.message);
