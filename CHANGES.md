@@ -82,3 +82,14 @@ Pipeline pronto (`kb/transporte/README.md`), mas SEM dados: os Termos do Sou Sab
 - Para o grupo:
   - `npm run avaliacoes` mostra médias, distribuição e comentários. Usa o login do Netlify CLI.
   - `npm run avaliacoes -- --csv` gera uma planilha.
+
+## Mais capacidade grátis: cache de respostas e 3 modelos da Groq (nov/2026)
+- **Groq:** a fila de reserva tenta `qwen/qwen3.8-27b`, `openai/gpt-oss-120b` e `openai/gpt-oss-20b`.
+  - Medido em 11/2026: cada modelo tem cota própria de 1.000 pedidos/dia e 8.000 tokens/min.
+  - A variável de ambiente `GROQ_MODELS` troca a lista.
+- **Cache de respostas** (`netlify/functions/lib/cache-respostas.js`): pergunta repetida responde em cerca de 0,1 s sem gastar cota.
+  - Vale para a mesma pergunta normalizada ou para uma bem parecida: semelhança ≥ 0,97 e as mesmas palavras importantes.
+  - Medi pares de perguntas: "domingo" e "sábado" dão 0,954. Por isso a semelhança sozinha não basta.
+  - Fica de fora: perguntas que dependem da conversa, transporte, "hoje/amanhã/agora" e eventos.
+  - O cache vence em 7 dias e zera sozinho quando a base ou o prompt mudam.
+  - `CACHE_RESPOSTAS=0` desliga.

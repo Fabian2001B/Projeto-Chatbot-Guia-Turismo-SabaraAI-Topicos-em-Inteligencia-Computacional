@@ -20,6 +20,8 @@ const EV = require("../netlify/functions/lib/eventos");
 const { executarBusca } = require("../netlify/functions/lib/eventos-busca");
 chat._setLeitorEventos(async () => ({ eventos: [] })); // sem Netlify Blobs nos testes
 chat._setEventosManuais({ eventos: [] }); // testes não dependem do arquivo real (exceto o teste dele)
+const semBlobs = () => { throw new Error("The environment has not been configured to use Netlify Blobs"); };
+chat._setLojaCache(semBlobs); // cache desligado nos testes antigos (eles repetem perguntas)
 
 const u = (t) => ({ role: "user", parts: [{ text: t }] });
 const m = (t) => ({ role: "model", parts: [{ text: t }] });
@@ -174,7 +176,7 @@ test("handler: Gemini travado (timeout) ainda deixa tempo para o Groq", async ()
   assert.match(calls[calls.length - 1].url, /groq\.com/);
 });
 test("handler: tudo em 429/503 vira 503 amigável, sem vazar detalhe do provedor", async () => {
-  mockFetch([{ status: 429, body: "SEGREDO-INTERNO" }, { status: 429, body: "x" }, { status: 429, body: "x" }]);
+  mockFetch([{ status: 429, body: "SEGREDO-INTERNO" }, { status: 429, body: "x" }, { status: 429, body: "x" }, { status: 429, body: "x" }, { status: 429, body: "x" }]);
   const r = await handler(ev([u("Jabuticaba")]));
   assert.strictEqual(r.statusCode, 503);
   assert.ok(!r.body.includes("SEGREDO-INTERNO"));
@@ -314,7 +316,7 @@ function lojaMemoria() {
   return {
     m,
     setJSON: async (k, v) => { m.set(k, JSON.stringify(v)); },
-    get: async (k) => JSON.parse(m.get(k)),
+    get: async (k) => (m.has(k) ? JSON.parse(m.get(k)) : null), // igual ao Blobs: chave ausente = null
     list: async ({ prefix }) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) })
   };
 }
@@ -360,4 +362,73 @@ test("avaliação: limite de envios por IP", async () => {
     for (let i = 0; i < 4; i++) cods.push((await avFn.handler(e)).statusCode);
     assert.deepStrictEqual(cods, [200, 200, 200, 429]);
   } finally { avFn._setLoja(null); }
+});
+test("handler: Groq tenta o próximo modelo quando um estoura a cota", async () => {
+  const calls = mockFetch([{ status: 429, body: "{}" }, { status: 429, body: "{}" }, { status: 429, body: "{}" }, { status: 200, body: { choices: [{ message: { content: "resposta gpt-oss" } }] } }]);
+  const r = await handler(ev([u("Teatro Municipal")]));
+  assert.strictEqual(r.statusCode, 200);
+  const groq = calls.filter((c) => /groq\.com/.test(c.url)).map((c) => JSON.parse(c.opts.body));
+  assert.deepStrictEqual(groq.map((b) => b.model), ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"]);
+  assert.strictEqual(groq[1].reasoning_effort, "low");
+  assert.strictEqual(JSON.parse(r.body)._debug.model, "openai/gpt-oss-120b");
+});
+
+// ---------- cache de respostas ----------
+const CR = require("../netlify/functions/lib/cache-respostas");
+test("cache: normalização e palavras-chave", () => {
+  assert.strictEqual(CR.normalizarPergunta("Olá! O que é o MUSEU do Ouro??"), "o que e o museu do ouro");
+  assert.deepStrictEqual(CR.palavrasChave("O que é o Museu do Ouro?"), CR.palavrasChave("Me fala do Museu do Ouro"));
+  assert.notDeepStrictEqual(CR.palavrasChave("Que horas a Igreja do Ó abre no domingo?"), CR.palavrasChave("Que horas a Igreja do Ó abre no sábado?"));
+});
+test("cache: só perguntas que não dependem do dia nem da conversa", () => {
+  const base = { temHistorico: false, transporte: false, temEventos: false };
+  assert.ok(CR.podeUsarCache({ ...base, pergunta: "O que é o Museu do Ouro?" }));
+  assert.ok(!CR.podeUsarCache({ ...base, pergunta: "O que tem para fazer hoje?" }));
+  assert.ok(!CR.podeUsarCache({ ...base, pergunta: "Qual o próximo ônibus?", transporte: true }));
+  assert.ok(!CR.podeUsarCache({ ...base, pergunta: "Quando é o festival?", temEventos: true }));
+  assert.ok(!CR.podeUsarCache({ ...base, pergunta: "e no sábado?", temHistorico: true }));
+  assert.ok(!CR.podeUsarCache({ ...base, pergunta: "E quem construiu ela?", temHistorico: true }));
+  assert.ok(CR.podeUsarCache({ ...base, pergunta: "Qual a história da Igreja do Carmo?", temHistorico: true }));
+});
+test("cache: vetor compactado mantém a semelhança", () => {
+  const a = Array.from({ length: 768 }, (_, i) => Math.sin(i)), b = a.map((x, i) => x + 0.05 * Math.cos(i * 3));
+  const real = a.reduce((s, x, i) => s + x * b[i], 0) / Math.sqrt(a.reduce((s, x) => s + x * x, 0) * b.reduce((s, x) => s + x * x, 0));
+  assert.ok(Math.abs(CR.similaridade(CR.quantizar(a), CR.quantizar(b)) - real) < 0.01);
+});
+test("handler: pergunta repetida vem do cache sem chamar a IA; parecida com palavra diferente não", async () => {
+  const loja = lojaMemoria();
+  chat._setLojaCache(() => loja);
+  try {
+    let calls = mockFetch([gemOk("A Igreja do Ó abre domingo das 9h às 12h.")]);
+    const r1 = JSON.parse((await handler(ev([u("Que horas a Igreja do Ó abre no domingo?")]))).body);
+    assert.strictEqual(r1.provider, "gemini");
+
+    calls = mockFetch([]);
+    const r2 = JSON.parse((await handler(ev([u("que horas a igreja do o abre no domingo")]))).body);
+    assert.strictEqual(r2.provider, "cache");
+    assert.strictEqual(r2.text, "A Igreja do Ó abre domingo das 9h às 12h.");
+    assert.ok(!calls.some((c) => c.url.includes(":generateContent")), "não pode gastar cota");
+
+    // o embedding simulado é igual para todo texto (semelhança 1,0): só a checagem de palavras impede o erro
+    calls = mockFetch([gemOk("No sábado abre das 9h às 17h.")]);
+    const r3 = JSON.parse((await handler(ev([u("Que horas a Igreja do Ó abre no sábado?")]))).body);
+    assert.strictEqual(r3.provider, "gemini");
+    assert.strictEqual(r3.text, "No sábado abre das 9h às 17h.");
+
+    // paráfrase com as mesmas palavras importantes usa o cache
+    calls = mockFetch([]);
+    const r4 = JSON.parse((await handler(ev([u("Por favor, me fala que horas a Igreja do Ó abre no domingo")]))).body);
+    assert.strictEqual(r4.provider, "cache");
+    assert.strictEqual(r4._debug.cache.tipo, "parecida");
+  } finally { chat._setLojaCache(semBlobs); }
+});
+test("handler: pergunta que depende da conversa não usa nem grava cache", async () => {
+  const loja = lojaMemoria();
+  chat._setLojaCache(() => loja);
+  try {
+    mockFetch([gemOk("Aos sábados, das 9h às 17h.")]);
+    const r = JSON.parse((await handler(ev([u("Que horas abre a Igreja do Ó?"), m("Terça a sábado."), u("e no sábado?")]))).body);
+    assert.strictEqual(r.provider, "gemini");
+    assert.strictEqual(loja.m.size, 0);
+  } finally { chat._setLojaCache(semBlobs); }
 });

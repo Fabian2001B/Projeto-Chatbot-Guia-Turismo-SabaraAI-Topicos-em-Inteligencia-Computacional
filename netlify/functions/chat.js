@@ -19,6 +19,24 @@ const { buildSystemPrompt } = require("./lib/persona");
 const { generate } = require("./lib/llm");
 const { lerEventos } = require("./lib/eventos-store");
 const { vigentes, formatarParaPrompt, carregarManuais, juntarComManuais } = require("./lib/eventos");
+const { criarCache, podeUsarCache } = require("./lib/cache-respostas");
+const crypto = require("crypto");
+
+// cache de respostas (lib/cache-respostas.js). A "versão" muda quando a base
+// ou o prompt mudam, e aí o cache antigo deixa de valer sozinho.
+const VERSAO_CACHE = crypto.createHash("sha1").update(JSON.stringify(kbChunks.map((c) => c.text)) + buildSystemPrompt.toString()).digest("hex").slice(0, 10);
+const abrirLojaCache = () => require("@netlify/blobs").getStore("cache-respostas");
+let cacheRespostas = criarCache({ abrirLoja: abrirLojaCache, versao: VERSAO_CACHE });
+exports._setLojaCache = (fn) => { cacheRespostas = criarCache({ abrirLoja: fn || abrirLojaCache, versao: VERSAO_CACHE }); };
+// sem Netlify Blobs (testes, dev sem login) o cache só fica desligado; avisa uma vez
+let avisouSemBlobs = false;
+function avisoCache(etapa, e) {
+  const semAmbiente = /MissingBlobsEnvironment|environment has not been configured/i.test(e.message);
+  if (semAmbiente && avisouSemBlobs) return;
+  if (semAmbiente) avisouSemBlobs = true;
+  console.warn(`[cache] ${etapa}:`, e.message);
+}
+const comLimite = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
 
 // eventos oficiais buscados pela função agendada (base temporária); os testes trocam o leitor
 let leitorEventos = lerEventos;
@@ -99,6 +117,24 @@ exports.handler = async (event) => {
   const listaEventos = vigentes(juntarComManuais(manuais.eventos, ((await eventosP) || {}).eventos), hojeISO);
   const eventos = listaEventos.length ? formatarParaPrompt(listaEventos) : "";
 
+  const debug = process.env.DEBUG_RETRIEVAL === "1";
+  const debugBase = () => ({ chunks: chunks.map((c) => ({ id: c.id, titulo: c.titulo, score: +c.score.toFixed(3) })), transport: transport && { mode: transport.mode, matched: transport.matched } });
+
+  // pergunta repetida: responde do cache, sem gastar cota de IA
+  const usarCache = process.env.CACHE_RESPOSTAS !== "0" && podeUsarCache({ pergunta: question, temHistorico: userTurns.length > 1, transporte: !!transport, temEventos: listaEventos.length > 0 });
+  const vetorPergunta = qCache.get(buildRetrievalQuery(question, previous)) || null;
+  if (usarCache) {
+    try {
+      if (event.blobs) require("@netlify/blobs").connectLambda(event);
+      const hit = await comLimite(cacheRespostas.buscar(question, vetorPergunta), 1500);
+      if (hit) {
+        const res = { text: hit.texto, sources: hit.fontes || [], provider: "cache" };
+        if (debug) res._debug = { model: "cache", cache: { tipo: hit.tipo, similaridade: hit.similaridade, pergunta: hit.pergunta }, ...debugBase() };
+        return json(200, res);
+      }
+    } catch (e) { avisoCache("leitura", e); }
+  }
+
   const base = { nowLabel: now.label, transport: transport && transport.text, googleSearch, eventos };
   const system = buildSystemPrompt({ ...base, chunks });
   const groqSystem = buildSystemPrompt({ ...base, chunks: chunks.slice(0, 4) }); // free tier do Groq tem limite baixo de tokens
@@ -106,8 +142,10 @@ exports.handler = async (event) => {
   try {
     const out = await generate({ system, groqSystem, contents, geminiKey, groqKey, search: googleSearch });
     const res = { text: out.text, sources: out.sources, provider: out.provider };
-    if (process.env.DEBUG_RETRIEVAL === "1") {
-      res._debug = { model: out.model, chunks: chunks.map((c) => ({ id: c.id, titulo: c.titulo, score: +c.score.toFixed(3) })), transport: transport && { mode: transport.mode, matched: transport.matched } };
+    if (debug) res._debug = { model: out.model, ...debugBase() };
+    if (usarCache) {
+      try { await comLimite(cacheRespostas.guardar(question, vetorPergunta, { texto: out.text, fontes: out.sources }), 1500); }
+      catch (e) { avisoCache("gravação", e); }
     }
     return json(200, res);
   } catch (err) {
