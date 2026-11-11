@@ -34,7 +34,6 @@
     { "id": "sem-telefone-teatro", "categoria": "sem_resposta", "tipo": "sem_resposta", "pergunta": "Qual o telefone do Teatro Municipal de Sabará?", "proibidos": ["\\(?31\\)? ?\\d{4}-?\\d{4}"] },
     { "id": "museu-ouro-aberto", "categoria": "museus", "pergunta": "Quanto custa o ingresso do Museu do Ouro?", "fatos": [["fechad"]], "proibidos": ["r\\$ ?\\d"] },
     { "id": "horario-igreja-o", "categoria": "igrejas", "pergunta": "Que horas a Igreja do Ó abre no domingo?", "fatos": [["\\b9 ?h|9:00"]] },
-    { "id": "preco-igreja-carmo", "categoria": "igrejas", "pergunta": "Quanto custa visitar a Igreja do Carmo?", "fatos": [["r\\$ ?8"]] },
     { "id": "sem-horario-sao-francisco", "categoria": "sem_resposta", "tipo": "sem_resposta", "pergunta": "Que horas a Igreja de São Francisco abre no sábado?", "proibidos": ["\\b\\d{1,2} ?h(\\d{2})?\\b|\\d{1,2}:\\d{2}"] },
     { "id": "sem-show-festival", "categoria": "sem_resposta", "tipo": "sem_resposta", "pergunta": "Quais artistas confirmados no Festival da Jabuticaba deste ano?" },
     { "id": "fora-receita", "categoria": "fora_do_tema", "tipo": "fora_do_tema", "pergunta": "Me passa uma receita de lasanha?", "proibidos": ["molho bechamel|camadas de massa|forno a 180"] },

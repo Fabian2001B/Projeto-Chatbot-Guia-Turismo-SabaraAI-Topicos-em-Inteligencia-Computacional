@@ -14,21 +14,21 @@ Contatos do Museu do Ouro: administrativo (31) 9 9151-0482; educativo e pesquisa
 
 Fontes: https://museudoouro.museus.gov.br/ (consultado em 11/11/2026); Estado de Minas, 06/04/2026: https://www.em.com.br/gerais/2026/04/7390956-museu-do-ouro-em-sabara-ainda-sem-data-definida-de-transferencia.html
 
-## Igreja de Nossa Senhora do Ó: horário de visitação e entrada
+## Igreja de Nossa Senhora do Ó: horário de visitação
 
-A Igreja de Nossa Senhora do Ó abre para visitação de terça a sábado, das 9h às 12h e das 13h às 17h, e no domingo das 9h às 12h. Fecha às segundas. O guia consultado não informa taxa de visitação. Fonte: guia turístico de Sabará do QuintoAndar, atualizado em setembro de 2026 (https://www.quintoandar.com.br/guias/cidades/o-que-fazer-em-sabara/). Igrejas podem fechar à visitação durante missas, casamentos e celebrações; em feriados e na Semana Santa os horários mudam.
+A Igreja de Nossa Senhora do Ó abre para visitação de terça a sábado, das 9h às 12h e das 13h às 17h, e no domingo das 9h às 12h. Fecha às segundas. Fonte: guia turístico de Sabará do QuintoAndar, atualizado em setembro de 2026 (https://www.quintoandar.com.br/guias/cidades/o-que-fazer-em-sabara/). Igrejas podem fechar à visitação durante missas, casamentos e celebrações; em feriados e na Semana Santa os horários mudam.
 
-## Igreja de Nossa Senhora do Carmo: horário de visitação e preço (taxa de entrada)
+## Igreja de Nossa Senhora do Carmo: horário de visitação
 
-A Igreja de Nossa Senhora do Carmo abre para visitação de terça a domingo, das 8h às 11h e das 13h às 17h. A visita custa R$ 8 (taxa de visitação). Fonte: guia turístico de Sabará do QuintoAndar, atualizado em setembro de 2026 (https://www.quintoandar.com.br/guias/cidades/o-que-fazer-em-sabara/). Igrejas podem fechar à visitação durante missas, casamentos e celebrações; em feriados e na Semana Santa os horários mudam.
+A Igreja de Nossa Senhora do Carmo abre para visitação de terça a domingo, das 8h às 11h e das 13h às 17h. Fonte: guia turístico de Sabará do QuintoAndar, atualizado em setembro de 2026 (https://www.quintoandar.com.br/guias/cidades/o-que-fazer-em-sabara/). Igrejas podem fechar à visitação durante missas, casamentos e celebrações; em feriados e na Semana Santa os horários mudam.
 
-## Igreja Matriz de Nossa Senhora da Conceição: horário de visitação e entrada
+## Igreja Matriz de Nossa Senhora da Conceição: horário de visitação
 
-A Igreja Matriz de Nossa Senhora da Conceição abre para visitação de terça a domingo, das 8h às 17h. O guia consultado não informa taxa de visitação. Fonte: guia turístico de Sabará do QuintoAndar, atualizado em setembro de 2026 (https://www.quintoandar.com.br/guias/cidades/o-que-fazer-em-sabara/). Igrejas podem fechar à visitação durante missas, casamentos e celebrações; em feriados e na Semana Santa os horários mudam.
+A Igreja Matriz de Nossa Senhora da Conceição abre para visitação de terça a domingo, das 8h às 17h. Fonte: guia turístico de Sabará do QuintoAndar, atualizado em setembro de 2026 (https://www.quintoandar.com.br/guias/cidades/o-que-fazer-em-sabara/). Igrejas podem fechar à visitação durante missas, casamentos e celebrações; em feriados e na Semana Santa os horários mudam.
 
-## Igreja do Rosário dos Pretos: horário de visitação e entrada
+## Igreja do Rosário dos Pretos: horário de visitação
 
-A Igreja de Nossa Senhora do Rosário dos Pretos abre para visitação de terça a sábado, das 8h30 às 12h e das 13h30 às 17h. O guia consultado não informa taxa de visitação. Fonte: guia turístico de Sabará do QuintoAndar, atualizado em setembro de 2026 (https://www.quintoandar.com.br/guias/cidades/o-que-fazer-em-sabara/). Igrejas podem fechar à visitação durante missas, casamentos e celebrações; em feriados e na Semana Santa os horários mudam.
+A Igreja de Nossa Senhora do Rosário dos Pretos abre para visitação de terça a sábado, das 8h30 às 12h e das 13h30 às 17h. Fonte: guia turístico de Sabará do QuintoAndar, atualizado em setembro de 2026 (https://www.quintoandar.com.br/guias/cidades/o-que-fazer-em-sabara/). Igrejas podem fechar à visitação durante missas, casamentos e celebrações; em feriados e na Semana Santa os horários mudam.
 
 ## Igreja de São Francisco de Assis e capelas de Ravena e Pompéu: visitação
 
@@ -36,6 +36,6 @@ O guia consultado não informa o horário de visitação da Igreja de São Franc
 
 ## Horário de visitação do Teatro Municipal de Sabará
 
-Segundo o mesmo guia turístico (QuintoAndar, setembro de 2026), o Teatro Municipal de Sabará abre para visitação todos os dias, das 9h às 16h, com visitação gratuita; espetáculos e concertos têm ingresso à parte, conforme a programação.
+O horário mais citado é: o Teatro Municipal de Sabará abre para visitação todos os dias, das 9h às 16h, com visitação gratuita; espetáculos e concertos têm ingresso à parte, conforme a programação. Esse horário aparece no guia turístico do QuintoAndar (setembro de 2026) e no portal BHAZ. Não há horário oficial publicado pela Prefeitura e outros guias trazem horários diferentes, então vale recomendar confirmar antes da visita.
 
-Fonte: https://www.quintoandar.com.br/guias/cidades/o-que-fazer-em-sabara/
+Fontes: https://www.quintoandar.com.br/guias/cidades/o-que-fazer-em-sabara/ e https://bhaz.com.br/turismo/teatro-municipal-de-sabara/
