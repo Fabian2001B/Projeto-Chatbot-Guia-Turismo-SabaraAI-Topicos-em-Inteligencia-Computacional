@@ -256,6 +256,8 @@ Era o imposto correspondente a 20% do ouro produzido nas minas.
 Sim.  
   
 É considerado um dos museus históricos mais importantes de Minas Gerais e uma parada obrigatória para quem deseja compreender o Ciclo do Ouro.  
+
+Antes da visita, confira horários, ingresso, exposições e avisos no Instagram oficial do museu, @museudoouro: https://www.instagram.com/museudoouro/  
   
 ---  
   

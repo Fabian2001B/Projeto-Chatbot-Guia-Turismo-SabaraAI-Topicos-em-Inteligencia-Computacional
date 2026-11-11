@@ -52,3 +52,6 @@ ordem alfabética, concatena e gera `netlify/functions/kb-chunks.json`.
 | 30-midia-comunicacao.md | Mídia e comunicação |
 | 31-sabara-hoje-2024.md | Sabará hoje (2024) |
 | 32-jabuticaba-identidade-e-selo.md | Jabuticaba: selo, identidade e curiosidades (novo, pesquisado) |
+| 41-onde-ficar-hospedagem.md | Onde ficar: pousadas e hotéis (com link do Google Maps) |
+| 42-onde-comer-restaurantes.md | Onde comer: restaurantes por região (com link do Google Maps) |
+| 43-ecoturismo-parques.md | Ecoturismo: Arraial Velho, Pompéu, Quinta dos Cristais, Chácara do Lessa |

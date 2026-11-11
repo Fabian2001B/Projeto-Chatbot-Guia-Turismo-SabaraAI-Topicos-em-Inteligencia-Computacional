@@ -508,7 +508,9 @@ function formatBotText(text) {
     .replace(/>/g, "&gt;");
 
   return escaped
-    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    // [texto](url) vira link; URL solta também (sem pegar a pontuação final)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]*[^\s<.,;:!?)\]])/g, (m, txt, url, solta) =>
+      `<a href="${url || solta}" target="_blank" rel="noopener noreferrer">${txt || solta}</a>`)
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
     .replace(/\n/g, "<br>");
 }
