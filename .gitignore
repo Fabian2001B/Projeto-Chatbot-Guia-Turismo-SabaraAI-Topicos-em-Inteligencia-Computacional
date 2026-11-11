@@ -7,3 +7,4 @@ node_modules/
 # Variaveis de ambiente (chaves de API - NUNCA subir isso)
 .env
 .env.*
+avaliacoes.csv

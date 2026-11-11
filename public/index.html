@@ -142,6 +142,53 @@
   .btn-nova:hover{ background: rgba(255,250,241,.26); }
   .btn-nova svg{ width:19px; height:19px; }
 
+  .header-top .btn-nova + .btn-nova{ margin-left:-6px; }
+
+  /* ---------- Avaliação ---------- */
+  dialog.avaliacao{
+    border:none; border-radius:22px; padding:0;
+    width: min(420px, calc(100vw - 32px));
+    background: var(--papel); color: var(--texto);
+    box-shadow: 0 24px 60px rgba(30,5,12,.45);
+  }
+  dialog.avaliacao::backdrop{ background: rgba(45,14,24,.6); }
+  .avaliacao form{ padding: 22px 22px 18px; }
+  .avaliacao h2{ margin:0 0 4px; font-size:21px; color: var(--vinho); }
+  .avaliacao .ajuda{ margin:0 0 12px; font-size:14px; color: var(--texto-suave); }
+  .criterio{ border:none; margin:0 0 8px; padding:0; }
+  .criterio legend{ font-weight:600; font-size:15px; padding:0; margin-bottom:2px; }
+  /* estrelas: inputs em ordem 5..1 com row-reverse, assim "~" pinta as menores */
+  .estrelas{ display:inline-flex; flex-direction:row-reverse; gap:2px; }
+  .estrelas input{ position:absolute; opacity:0; width:1px; height:1px; }
+  .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .avaliacao [hidden]{ display:none !important; }
+  .estrelas label{ cursor:pointer; color:#dccbb0; line-height:0; padding:3px; border-radius:8px; }
+  .estrelas label svg{ width:34px; height:34px; transition: transform .1s ease, color .1s ease; }
+  .estrelas input:checked ~ label, .estrelas label:hover, .estrelas label:hover ~ label{ color: var(--ouro); }
+  .estrelas label:hover svg{ transform: scale(1.08); }
+  .estrelas input:focus-visible + label{ outline: 2px solid var(--vinho-medio); outline-offset: 1px; }
+  .avaliacao .comentario{ display:block; font-weight:600; font-size:15px; margin-top:6px; }
+  .avaliacao textarea{
+    display:block; width:100%; margin-top:6px; resize:vertical;
+    font: 15px 'Cabin', sans-serif; color: var(--texto);
+    border:1.5px solid #e6d6bb; border-radius:12px; padding:10px 12px; background:#fff;
+  }
+  .avaliacao textarea:focus{ outline:none; border-color: var(--ouro); }
+  .avaliacao .aviso{ min-height:20px; margin:8px 0 4px; font-size:14px; color: var(--vinho-medio); }
+  .avaliacao .acoes{ display:flex; justify-content:flex-end; gap:10px; }
+  .btn-pri, .btn-sec{ font: 600 15px 'Cabin', sans-serif; border-radius:999px; padding:10px 18px; cursor:pointer; }
+  .btn-pri{ border:none; color: var(--papel); background: linear-gradient(135deg, var(--vinho-medio), var(--vinho)); }
+  .btn-pri:disabled{ opacity:.6; cursor:wait; }
+  .btn-sec{ border:1.5px solid #e2cfae; background:transparent; color: var(--texto); }
+
+  /* convite para avaliar, no meio da conversa */
+  .convite-avaliar{
+    align-self:center; display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center;
+    background: rgba(255,250,241,.92); border:1.5px dashed var(--ouro);
+    border-radius:16px; padding:10px 14px; font-size:14.5px; text-align:center;
+  }
+  .convite-avaliar button{ padding:7px 14px; font-size:14px; }
+
   /* onda dourada (topo e rodapé) */
   .onda{ position:absolute; left:0; width:100%; display:block; pointer-events:none; }
   .onda .fundo{ fill: var(--creme); }
@@ -373,6 +420,13 @@
     }
     .sidebar-chip svg{ width:18px; height:18px; color: var(--ouro-claro); flex-shrink:0; }
     .sidebar-chip:hover{ background: rgba(241,208,122,.18); border-color: var(--ouro); }
+    .sidebar-avaliar{
+      margin-top:auto; display:flex; align-items:center; justify-content:center; gap:8px;
+      background: var(--ouro); color: var(--vinho-escuro); border:none;
+      font: 700 14px 'Cabin', sans-serif; padding: 11px 14px; border-radius:999px; cursor:pointer;
+    }
+    .sidebar-avaliar svg{ width:18px; height:18px; }
+    .sidebar-avaliar:hover{ background: var(--ouro-claro); }
 
     .header{ padding-top:20px; }
     .chips{ display:none; } /* no desktop os temas ficam na barra lateral */
@@ -411,6 +465,9 @@
     <symbol id="i-gota" viewBox="0 0 24 24">
       <path fill="currentColor" d="M12 2s-6.5 7.4-6.5 12.5a6.5 6.5 0 0 0 13 0C18.5 9.4 12 2 12 2z"/>
     </symbol>
+    <symbol id="i-estrela" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/>
+    </symbol>
     <symbol id="i-nova" viewBox="0 0 24 24">
       <path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M12 20h8M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>
     </symbol>
@@ -436,7 +493,36 @@
     <button class="sidebar-chip" data-q="O que ver no Centro Histórico de Sabará?"><svg><use href="#i-mapa"/></svg>Centro Histórico</button>
     <button class="sidebar-chip" data-q="Por que Sabará é conhecida como Terra da Jabuticaba?"><svg><use href="#i-jabuticaba"/></svg>Terra da Jabuticaba</button>
     <button class="sidebar-chip" data-q="Qual a lenda do Chafariz do Kaquende?"><svg><use href="#i-gota"/></svg>Lenda do Kaquende</button>
+    <button class="sidebar-avaliar" id="abrirAvaliacaoLateral"><svg aria-hidden="true"><use href="#i-estrela"/></svg>Avaliar o guia</button>
   </aside>
+
+  <!-- Avaliação do guia (estrelas por critério + comentário opcional) -->
+  <dialog class="avaliacao" id="dialogoAvaliacao" aria-labelledby="tituloAvaliacao">
+    <form id="formAvaliacao" method="dialog" novalidate>
+      <h2 id="tituloAvaliacao">Avalie o Guia de Sabará</h2>
+      <p class="ajuda">Toque nas estrelas: 1 é ruim, 5 é ótimo. Leva 10 segundos.</p>
+      <fieldset class="criterio" data-criterio="respostas">
+        <legend>Qualidade das respostas</legend>
+        <div class="estrelas"></div>
+      </fieldset>
+      <fieldset class="criterio" data-criterio="facilidade">
+        <legend>Facilidade de uso</legend>
+        <div class="estrelas"></div>
+      </fieldset>
+      <fieldset class="criterio" data-criterio="visual">
+        <legend>Visual e acessibilidade</legend>
+        <div class="estrelas"></div>
+      </fieldset>
+      <label class="comentario">Comentário (opcional)
+        <textarea id="comentarioAvaliacao" maxlength="500" rows="3" placeholder="O que podemos melhorar? Não coloque dados pessoais."></textarea>
+      </label>
+      <p class="aviso" id="avisoAvaliacao" role="status" aria-live="polite"></p>
+      <div class="acoes">
+        <button type="button" class="btn-sec" id="fecharAvaliacao">Agora não</button>
+        <button type="submit" class="btn-pri" id="enviarAvaliacao">Enviar avaliação</button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="main-col">
     <div class="header">
@@ -448,6 +534,7 @@
           <span class="sub"><span class="status-dot"></span>Turismo • História</span>
         </div>
         <button id="installBtn">Instalar app</button>
+        <button class="btn-nova" id="abrirAvaliacao" title="Avaliar o guia" aria-label="Avaliar o guia"><svg aria-hidden="true"><use href="#i-estrela"/></svg></button>
         <button class="btn-nova" id="novaConversa" title="Nova conversa" aria-label="Começar uma nova conversa" hidden><svg aria-hidden="true"><use href="#i-nova"/></svg></button>
       </div>
       <svg class="onda" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true">
@@ -698,6 +785,8 @@ async function enviarPergunta(pergunta){
     pares.push({ p: pergunta, pHora, r: text, rHora, fontes: sources });
     if(pares.length > MAX_PARES) pares.splice(0, pares.length - MAX_PARES);
     salvarConversa();
+    respostasNaSessao++;
+    if(respostasNaSessao === 3) convidarParaAvaliar();
   } catch(err){
     hideTyping();
     addMessage(`⚠️ ${err.message}`, 'bot', 'Aviso');
@@ -707,6 +796,90 @@ async function enviarPergunta(pergunta){
     userInput.focus();
   }
 }
+
+/* ------------------------- Avaliação do guia -------------------------
+   Estrelas de 1 a 5 em três critérios + comentário opcional. Vai para
+   /.netlify/functions/avaliacao (Netlify Blobs); não guarda IP nem nome.
+   Depois da 3ª resposta aparece um convite discreto, uma vez por aparelho. */
+const AVALIACAO_ENDPOINT = "/.netlify/functions/avaliacao";
+const CHAVE_AVALIOU = 'guia-sabara-avaliou';
+const dialogo = document.getElementById('dialogoAvaliacao');
+const formAv = document.getElementById('formAvaliacao');
+const avisoAv = document.getElementById('avisoAvaliacao');
+const enviarAvBtn = document.getElementById('enviarAvaliacao');
+let respostasNaSessao = 0;
+
+const jaAvaliou = () => { try{ return !!localStorage.getItem(CHAVE_AVALIOU); }catch{ return false; } };
+
+// monta 5 estrelas (radio) por critério, em ordem 5..1 por causa do CSS
+document.querySelectorAll('.criterio').forEach((fs) => {
+  const k = fs.dataset.criterio, box = fs.querySelector('.estrelas');
+  for(let n = 5; n >= 1; n--){
+    const id = `av-${k}-${n}`;
+    box.insertAdjacentHTML('beforeend',
+      `<input type="radio" name="${k}" id="${id}" value="${n}">` +
+      `<label for="${id}" title="${n} estrela${n > 1 ? 's' : ''}"><span class="sr">${n} de 5</span><svg aria-hidden="true"><use href="#i-estrela"/></svg></label>`);
+  }
+});
+
+function abrirAvaliacao(){
+  avisoAv.textContent = '';
+  enviarAvBtn.disabled = false;
+  enviarAvBtn.hidden = false;
+  formAv.querySelectorAll('fieldset, .comentario').forEach((el) => el.hidden = false);
+  document.getElementById('fecharAvaliacao').textContent = 'Agora não';
+  if(typeof dialogo.showModal === 'function') dialogo.showModal(); else dialogo.setAttribute('open', '');
+}
+function fecharAvaliacao(){ if(dialogo.open) dialogo.close(); }
+
+function convidarParaAvaliar(){
+  if(jaAvaliou()) return;
+  const div = document.createElement('div');
+  div.className = 'convite-avaliar';
+  div.innerHTML = '<span>Está gostando do guia? Sua avaliação ajuda o nosso projeto.</span>';
+  const b = document.createElement('button');
+  b.className = 'btn-pri'; b.textContent = 'Avaliar com estrelas';
+  b.addEventListener('click', () => { div.remove(); abrirAvaliacao(); });
+  div.appendChild(b);
+  chatArea.appendChild(div);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+document.getElementById('abrirAvaliacao').addEventListener('click', abrirAvaliacao);
+document.getElementById('abrirAvaliacaoLateral').addEventListener('click', abrirAvaliacao);
+document.getElementById('fecharAvaliacao').addEventListener('click', fecharAvaliacao);
+dialogo.addEventListener('click', (e) => { if(e.target === dialogo) fecharAvaliacao(); }); // clique fora fecha
+
+formAv.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const notas = {};
+  document.querySelectorAll('.criterio').forEach((fs) => {
+    const marcada = fs.querySelector('input:checked');
+    if(marcada) notas[fs.dataset.criterio] = Number(marcada.value);
+  });
+  if(!Object.keys(notas).length){ avisoAv.textContent = 'Escolha pelo menos uma nota de 1 a 5 estrelas.'; return; }
+  enviarAvBtn.disabled = true;
+  avisoAv.textContent = 'Enviando...';
+  try{
+    const resp = await fetch(AVALIACAO_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ notas, comentario: document.getElementById('comentarioAvaliacao').value, perguntas: pares.length })
+    });
+    let data = null; try{ data = await resp.json(); }catch{}
+    if(!resp.ok) throw new Error((data && data.error) || 'Não consegui enviar agora.');
+    try{ localStorage.setItem(CHAVE_AVALIOU, new Date().toISOString()); }catch{}
+    formAv.reset();
+    formAv.querySelectorAll('fieldset, .comentario').forEach((el) => el.hidden = true);
+    enviarAvBtn.hidden = true;
+    document.getElementById('fecharAvaliacao').textContent = 'Fechar';
+    avisoAv.textContent = 'Obrigado pela avaliação! 💛';
+    document.querySelectorAll('.convite-avaliar').forEach((el) => el.remove());
+  }catch(err){
+    avisoAv.textContent = err.message;
+    enviarAvBtn.disabled = false;
+  }
+});
 
 sendBtn.addEventListener('click', () => enviarPergunta(userInput.value));
 userInput.addEventListener('keydown', (e) => {

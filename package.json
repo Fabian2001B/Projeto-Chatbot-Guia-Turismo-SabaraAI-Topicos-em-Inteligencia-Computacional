@@ -6,7 +6,8 @@
     "build:transporte": "node scripts/build-transporte.js",
     "test": "node --test tests/chat.test.js",
     "eval": "node scripts/eval.js",
-    "eventos": "node scripts/buscar-eventos.js"
+    "eventos": "node scripts/buscar-eventos.js",
+    "avaliacoes": "node scripts/ver-avaliacoes.js"
   },
   "dependencies": {
     "@netlify/blobs": "^8.2.0",

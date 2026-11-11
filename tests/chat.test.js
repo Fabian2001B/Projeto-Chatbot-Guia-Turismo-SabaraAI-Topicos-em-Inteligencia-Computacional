@@ -305,3 +305,59 @@ test("handler: evento manual entra no prompt marcado como cadastrado pelo grupo"
     chat._setEventosManuais({ eventos: [] });
   }
 });
+
+// ---------- avaliação do guia ----------
+const AV = require("../netlify/functions/lib/avaliacao");
+const avFn = require("../netlify/functions/avaliacao");
+function lojaMemoria() {
+  const m = new Map();
+  return {
+    m,
+    setJSON: async (k, v) => { m.set(k, JSON.stringify(v)); },
+    get: async (k) => JSON.parse(m.get(k)),
+    list: async ({ prefix }) => ({ blobs: [...m.keys()].filter((k) => k.startsWith(prefix)).map((key) => ({ key })) })
+  };
+}
+const avEv = (body, method = "POST") => ({ httpMethod: method, headers: { "x-nf-client-connection-ip": "9.9.9." + Math.floor(Math.random() * 250) }, body: body && JSON.stringify(body) });
+
+test("avaliação: valida notas de 1 a 5, exige ao menos uma e limpa o comentário", () => {
+  const ok = AV.validarAvaliacao({ notas: { respostas: 5, facilidade: 4 }, comentario: "  Muito bom!\u0007 ", perguntas: 3 });
+  assert.deepStrictEqual(ok.avaliacao.notas, { respostas: 5, facilidade: 4 });
+  assert.strictEqual(ok.avaliacao.comentario, "Muito bom!");
+  assert.ok(!("ip" in ok.avaliacao));
+  assert.ok(AV.validarAvaliacao({ notas: {} }).erro);
+  assert.ok(AV.validarAvaliacao({ notas: { respostas: 6 } }).erro);
+  assert.ok(AV.validarAvaliacao({ notas: { respostas: 2.5 } }).erro);
+  assert.strictEqual(AV.validarAvaliacao({ notas: { visual: 3 }, comentario: "x".repeat(900) }).avaliacao.comentario.length, 500);
+});
+test("avaliação: resumo calcula médias e distribuição por critério", () => {
+  const r = AV.resumir([{ notas: { respostas: 5, visual: 4 }, comentario: "a" }, { notas: { respostas: 3 }, comentario: null }]);
+  assert.strictEqual(r.total, 2);
+  assert.strictEqual(r.comentarios, 1);
+  assert.strictEqual(r.criterios.respostas.media, 4);
+  assert.deepStrictEqual(r.criterios.respostas.distribuicao, [0, 0, 1, 0, 1]);
+  assert.strictEqual(r.criterios.facilidade.media, null);
+});
+test("avaliação: endpoint grava, recusa inválida e o resumo público não expõe comentários", async () => {
+  const loja = lojaMemoria();
+  avFn._setLoja(() => loja);
+  try {
+    assert.strictEqual((await avFn.handler(avEv({ notas: { respostas: 5 }, comentario: "segredo do usuário" }))).statusCode, 200);
+    assert.strictEqual((await avFn.handler(avEv({ notas: { respostas: 0 } }))).statusCode, 400);
+    assert.strictEqual(loja.m.size, 1);
+    const g = await avFn.handler(avEv(null, "GET"));
+    assert.strictEqual(g.statusCode, 200);
+    assert.strictEqual(JSON.parse(g.body).criterios.respostas.media, 5);
+    assert.ok(!g.body.includes("segredo"), "comentário não pode sair no resumo público");
+    assert.strictEqual((await avFn.handler(avEv(null, "DELETE"))).statusCode, 405);
+  } finally { avFn._setLoja(null); }
+});
+test("avaliação: limite de envios por IP", async () => {
+  avFn._setLoja(() => lojaMemoria());
+  try {
+    const e = { httpMethod: "POST", headers: { "x-nf-client-connection-ip": "7.7.7.7" }, body: JSON.stringify({ notas: { respostas: 4 } }) };
+    const cods = [];
+    for (let i = 0; i < 4; i++) cods.push((await avFn.handler(e)).statusCode);
+    assert.deepStrictEqual(cods, [200, 200, 200, 429]);
+  } finally { avFn._setLoja(null); }
+});

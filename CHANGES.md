@@ -67,3 +67,18 @@ Pipeline pronto (`kb/transporte/README.md`), mas SEM dados: os Termos do Sou Sab
   - Expira em 30 dias e guarda no máximo 40 perguntas.
   - O botão "Nova conversa", no cabeçalho, apaga a conversa.
   - Sem login e sem servidor: nada sai do aparelho.
+
+## Avaliação do guia pelos usuários (nov/2026)
+- Notas de 1 a 5 estrelas em três critérios (qualidade das respostas, facilidade de uso, visual e acessibilidade) e comentário opcional.
+  - Basta uma nota para enviar.
+  - O comentário aceita até 500 caracteres.
+- Onde avaliar:
+  - botão de estrela no cabeçalho;
+  - "Avaliar o guia" na lateral, no computador;
+  - um convite discreto depois da 3ª resposta, uma vez por aparelho.
+- Servidor: `netlify/functions/avaliacao.js` grava no Netlify Blobs (loja `avaliacoes`), sem IP nem nome.
+  - Limite de 3 envios por minuto e 10 por hora por IP.
+  - O GET mostra só o resumo público: médias e contagens.
+- Para o grupo:
+  - `npm run avaliacoes` mostra médias, distribuição e comentários. Usa o login do Netlify CLI.
+  - `npm run avaliacoes -- --csv` gera uma planilha.
