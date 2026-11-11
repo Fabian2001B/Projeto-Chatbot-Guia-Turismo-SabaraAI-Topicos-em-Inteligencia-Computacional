@@ -72,3 +72,4 @@ Além da busca automática diária no site da Prefeitura, o grupo pode cadastrar
 4. Faça commit. O Netlify publica sozinho em cerca de 1 minuto.
 
 Eventos que já passaram somem sozinhos do guia. Um evento com erro no arquivo é ignorado, e os outros continuam funcionando.
+| 44-horarios-e-funcionamento-2026.md | Horários e funcionamento 2026: Museu do Ouro fechado, igrejas, Teatro |

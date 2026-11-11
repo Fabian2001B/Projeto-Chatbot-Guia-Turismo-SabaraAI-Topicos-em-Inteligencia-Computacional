@@ -56,3 +56,14 @@ Pipeline pronto (`kb/transporte/README.md`), mas SEM dados: os Termos do Sou Sab
   - Os eventos desse arquivo têm prioridade sobre um evento automático parecido no mesmo dia.
   - O `npm test` valida o arquivo.
   - O primeiro evento cadastrado é o 40º Festival da Jabuticaba, de 19 a 22/11/2026.
+
+## Horários básicos e conversa guardada (nov/2026)
+- `kb/44-horarios-e-funcionamento-2026.md` — situação e horários dos atrativos:
+  - **Museu do Ouro:** está fechado temporariamente desde 01/2023, segundo o site oficial e o Estado de Minas (04/2026). Só o quintal da Casa Borba Gato abre, de segunda a sexta, das 10h às 17h.
+  - **Igrejas e Teatro:** horários e a taxa de R$ 8 do Carmo vêm do guia do QuintoAndar (09/2026).
+- Prompt: o guia informa primeiro o dado básico da base. O Instagram do museu e o da Prefeitura viram complemento.
+- Gabarito da avaliação: horário da Igreja do Ó e preço do Carmo viraram perguntas de fato. A do Museu do Ouro agora espera "fechado". A de "não sei" passou a ser o horário da São Francisco.
+- Front-end: a conversa fica salva no próprio aparelho (localStorage) e volta ao recarregar ou reabrir.
+  - Expira em 30 dias e guarda no máximo 40 perguntas.
+  - O botão "Nova conversa", no cabeçalho, apaga a conversa.
+  - Sem login e sem servidor: nada sai do aparelho.
