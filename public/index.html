@@ -7,329 +7,322 @@
 
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#5c1a2b">
+<meta name="theme-color" content="#6e1528">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Guia Sabará">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
   :root{
-    --ouro: #c9a227;
-    --ouro-claro: #e8c96b;
-    --vinho: #5c1a2b;
-    --azul-noite: #1a2b45;
-    --creme: #f6ecd9;
-    --creme-escuro: #ead9b5;
-    --texto: #2b2018;
-    --sombra: rgba(26,24,17,0.25);
+    --vinho: #5e0a24;
+    --vinho-medio: #7a1733;
+    --vinho-escuro: #2d0e18;
+    --ouro: #d6a640;
+    --ouro-claro: #f1d07a;
+    --ouro-escuro: #a77a1f;
+    --creme: #f4e1c9;
+    --papel: #fffaf1;
+    --texto: #2d1d18;
+    --texto-suave: #8a776a;
+    --sombra-bolha: 0 2px 10px rgba(80,30,20,.10), 0 1px 2px rgba(80,30,20,.08);
   }
 
   *{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
   html, body{ height:100%; }
 
   body{
     margin:0;
     min-height:100dvh;
-    font-family: 'Georgia', 'Palatino Linotype', serif;
+    font-family: 'Cabin', 'Segoe UI', system-ui, sans-serif;
+    color: var(--texto);
     background:
-      radial-gradient(circle at 20% 10%, rgba(201,162,39,0.12), transparent 40%),
-      radial-gradient(circle at 90% 80%, rgba(92,26,43,0.15), transparent 45%),
-      linear-gradient(160deg, var(--azul-noite) 0%, #0f1a2b 100%);
+      radial-gradient(circle at 15% 15%, rgba(214,166,64,.10), transparent 40%),
+      radial-gradient(circle at 85% 85%, rgba(140,34,56,.45), transparent 50%),
+      var(--vinho-escuro);
     display:flex;
     align-items:center;
     justify-content:center;
-    padding: 0;
     overscroll-behavior: none;
   }
 
-  /* .app-shell é o app em si. Por padrão (celular) ocupa a tela toda, como
-     um aplicativo instalado. A partir do breakpoint de desktop ele vira um
-     cartão de app web com coluna lateral — ver media query mais abaixo.
-     Nada aqui simula moldura de celular. */
+  .sprite{ position:absolute; width:0; height:0; overflow:hidden; }
+  .fundo-igreja, .fundo-folhas{ display:none; }
+
+  /* Celular: o app ocupa a tela toda, como um aplicativo instalado.
+     Desktop: vira um cartão com coluna lateral (media query no fim). */
   .app-shell{
     width: 100vw;
     height: 100dvh;
-    max-height: none;
     background: var(--creme);
-    border-radius: 0;
-    box-shadow: none;
     overflow: hidden;
     display:flex;
     flex-direction:column;
     position:relative;
   }
 
-  .header{ padding-top: max(18px, env(safe-area-inset-top)); }
-  .input-bar{ padding-bottom: max(16px, env(safe-area-inset-bottom)); }
   .sidebar{ display:none; }
 
-  /* .main-col precisa ser flex-container em qualquer largura de tela, já
-     que .chat-area (flex:1 lá dentro) depende do pai imediato ser flex.
-     No celular ele simplesmente ocupa 100% do .app-shell; no desktop ganha
-     "flex:1" (ver media query) para dividir o espaço com a .sidebar. */
   .main-col{
     flex:1;
     min-width:0;
     min-height:0;
     display:flex;
     flex-direction:column;
-  }
-
-  .header{
-    background: linear-gradient(135deg, var(--vinho), #3b0f1c);
-    color: var(--creme);
-    padding: 18px 20px 22px;
     position:relative;
-    border-bottom: 4px solid var(--ouro);
+    background: var(--creme);
+  }
+
+  /* ---------- Cabeçalho ---------- */
+  .header{
+    position:relative;
+    overflow:hidden;
     flex-shrink:0;
+    color: var(--creme);
+    padding: max(18px, env(safe-area-inset-top)) 20px 34px;
+    background: linear-gradient(160deg, #6d1230, var(--vinho) 55%, #520920);
   }
-
-  .header::after{
-    content:"";
-    position:absolute;
-    left:0; right:0; bottom:-4px;
-    height:6px;
-    background-image: repeating-linear-gradient(45deg, var(--ouro) 0 6px, transparent 6px 12px);
-    opacity:0.6;
+  /* igreja recortada da arte de referência, esmaecendo à esquerda */
+  .header .silhueta{
+    position:absolute; right:0; bottom:8px;
+    height:118px; width:auto;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 35%);
+            mask-image: linear-gradient(to right, transparent, #000 35%);
+    pointer-events:none;
   }
-
-  .header-top{
-    display:flex;
-    align-items:center;
-    gap:12px;
-  }
+  .header-top{ position:relative; z-index:1; display:flex; align-items:center; gap:14px; }
 
   .brasao{
-    width:46px; height:46px;
+    width:56px; height:56px;
     border-radius:50%;
-    background: radial-gradient(circle at 35% 30%, var(--ouro-claro), var(--ouro) 60%, #8a6c15 100%);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:22px;
-    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35), 0 2px 6px rgba(0,0,0,0.4);
     flex-shrink:0;
+    object-fit:cover;
+    transform: scale(1);
+    box-shadow: 0 0 0 3px rgba(255,250,241,.9), 0 4px 10px rgba(0,0,0,.35);
   }
 
-  .header-title{ line-height:1.25; flex:1; }
-  .header-title h1{
-    margin:0;
-    font-size:17px;
-    letter-spacing:0.5px;
-    font-weight:700;
-  }
-  .header-title span{
-    font-size:12px;
-    opacity:0.85;
-    font-family: 'Trebuchet MS', sans-serif;
-  }
+  .header-title{ line-height:1.2; flex:1; min-width:0; }
+  .header-title h1{ margin:0; font-size:22px; font-weight:700; letter-spacing:.2px; }
+  .header-title .sub{ font-size:14px; opacity:.9; display:inline-flex; align-items:center; margin-top:3px; }
 
   .status-dot{
-    width:8px; height:8px;
-    border-radius:50%;
-    background:#4ade80;
-    display:inline-block;
-    margin-right:5px;
-    box-shadow:0 0 6px #4ade80;
+    width:9px; height:9px; border-radius:50%;
+    background:#4ade80; box-shadow:0 0 6px #4ade80;
+    display:inline-block; margin-right:7px; flex-shrink:0;
   }
 
   #installBtn{
     display:none;
     background: var(--ouro);
-    color:#2b2008;
+    color: var(--vinho-escuro);
     border:none;
-    font-family:'Trebuchet MS', sans-serif;
-    font-size:11px;
-    font-weight:bold;
-    padding:6px 10px;
-    border-radius:14px;
+    font: 700 12px 'Cabin', sans-serif;
+    padding:7px 12px;
+    border-radius:999px;
     cursor:pointer;
     flex-shrink:0;
+  }
+
+  /* onda dourada (topo e rodapé) */
+  .onda{ position:absolute; left:0; width:100%; display:block; pointer-events:none; }
+  .onda .fundo{ fill: var(--creme); }
+  .onda .linha{ fill:none; stroke: var(--ouro); stroke-width:3; vector-effect: non-scaling-stroke; }
+  .header .onda{ bottom:-1px; height:26px; }
+
+  /* ---------- Conversa ---------- */
+  /* ilustração em sépia (recortada da arte de referência) no fundo da conversa */
+  .marca{
+    position:absolute; left:0; right:0; bottom:20px;
+    width:100%; height:62%;
+    object-fit:cover; object-position: 72% bottom;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%);
+            mask-image: linear-gradient(to bottom, transparent, #000 30%);
+    pointer-events:none;
+    z-index:0;
   }
 
   .chat-area{
     flex:1;
     overflow-y:auto;
-    padding: 18px 16px;
+    padding: 20px 16px;
     display:flex;
     flex-direction:column;
-    gap:12px;
-    background:
-      linear-gradient(var(--creme), var(--creme)),
-      repeating-linear-gradient(0deg, transparent 0 38px, rgba(92,26,43,0.03) 38px 39px);
+    gap:14px;
+    position:relative;
+    z-index:1;
     -webkit-overflow-scrolling: touch;
   }
 
+  @keyframes rise{ from{ opacity:0; transform: translateY(6px); } to{ opacity:1; transform:none; } }
+
+  .linha-bot{
+    display:flex; align-items:flex-start; gap:10px;
+    align-self:flex-start; max-width: 94%;
+    animation: rise .25s ease;
+  }
+  .avatar{
+    width:42px; height:42px; border-radius:50%;
+    flex-shrink:0;
+    object-fit:cover;
+    box-shadow: 0 2px 6px rgba(60,10,20,.3);
+  }
+
   .msg{
-    max-width: 82%;
-    padding: 10px 14px;
-    border-radius: 16px;
-    font-size: 14.5px;
+    padding: 12px 16px 8px;
+    border-radius: 20px;
+    font-size: 15.5px;
     line-height: 1.5;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-    animation: rise 0.25s ease;
+    min-width:0;
+    overflow-wrap:anywhere;
   }
-
-  @keyframes rise{
-    from{ opacity:0; transform: translateY(6px); }
-    to{ opacity:1; transform: translateY(0); }
-  }
-
   .msg.bot{
-    align-self:flex-start;
-    background: #fff;
-    border: 1px solid var(--creme-escuro);
-    border-bottom-left-radius:4px;
-    color: var(--texto);
+    background: var(--papel);
+    border-top-left-radius: 6px;
+    box-shadow: var(--sombra-bolha);
   }
-
   .msg.bot .tag{
-    display:block;
-    font-size:10.5px;
-    text-transform:uppercase;
-    letter-spacing:0.6px;
-    color: var(--vinho);
-    font-family:'Trebuchet MS', sans-serif;
-    margin-bottom:3px;
-    font-weight:bold;
+    display:block; font-size:11px; text-transform:uppercase; letter-spacing:.6px;
+    color: var(--vinho); font-weight:700; margin-bottom:3px;
   }
-
-  .msg.bot a{
-    color: var(--ouro);
-    text-decoration: underline;
-    font-weight: 600;
-  }
-
-  .msg.bot a:hover{
-    opacity: 0.8;
-  }
-
-  .msg.bot .fontes{
-    font-size:11.5px;
-    margin-top:6px;
-    opacity:0.85;
-    font-family:'Trebuchet MS', sans-serif;
-  }
+  .msg.bot a{ color: var(--vinho-medio); text-decoration: underline; font-weight:600; }
+  .msg.bot a:hover{ opacity:.8; }
+  .msg.bot .fontes{ font-size:12.5px; margin-top:8px; color: var(--texto-suave); }
 
   .msg.user{
     align-self:flex-end;
-    background: linear-gradient(135deg, var(--ouro), #b58a1e);
-    color:#2b2008;
-    border-bottom-right-radius:4px;
-    font-weight:500;
+    max-width: 82%;
+    background: linear-gradient(135deg, var(--vinho-medio), var(--vinho));
+    color: var(--creme);
+    border-bottom-right-radius: 6px;
+    box-shadow: 0 2px 8px rgba(60,10,20,.25);
+    animation: rise .25s ease;
   }
 
-  .msg.typing{
-    align-self:flex-start;
-    background:#fff;
-    border:1px solid var(--creme-escuro);
-    padding: 12px 16px;
-    border-bottom-left-radius:4px;
-  }
+  .hora{ display:block; text-align:right; font-size:11.5px; color: var(--texto-suave); margin-top:4px; }
+  .msg.user .hora{ color: rgba(248,236,216,.7); }
+
+  .msg.typing{ background: var(--papel); border-top-left-radius:6px; box-shadow: var(--sombra-bolha); padding: 14px 18px; }
   .typing-dots span{
-    display:inline-block;
-    width:6px;height:6px;
-    margin-right:3px;
-    border-radius:50%;
-    background: var(--vinho);
-    opacity:0.4;
-    animation: blink 1.2s infinite;
+    display:inline-block; width:7px; height:7px; margin-right:4px; border-radius:50%;
+    background: var(--vinho); opacity:.4; animation: blink 1.2s infinite;
   }
-  .typing-dots span:nth-child(2){ animation-delay:0.2s; }
-  .typing-dots span:nth-child(3){ animation-delay:0.4s; }
-  @keyframes blink{ 0%,80%,100%{opacity:0.25;} 40%{opacity:1;} }
+  .typing-dots span:nth-child(2){ animation-delay:.2s; }
+  .typing-dots span:nth-child(3){ animation-delay:.4s; }
+  @keyframes blink{ 0%,80%,100%{opacity:.25;} 40%{opacity:1;} }
 
+  /* ---------- Sugestões ---------- */
   .chips{
-    display:flex;
-    gap:8px;
+    display:flex; gap:10px;
     overflow-x:auto;
-    padding: 10px 14px 4px;
-    background: var(--creme);
-    border-top: 1px solid var(--creme-escuro);
+    padding: 8px 16px 6px;
     flex-shrink:0;
+    position:relative; z-index:1;
+    scrollbar-width:none;
   }
   .chips::-webkit-scrollbar{ display:none; }
 
   .chip{
+    display:inline-flex; align-items:center; gap:8px;
     flex-shrink:0;
-    background: #fff;
-    border: 1px solid var(--ouro);
+    background: rgba(255,250,241,.9);
+    border: 1.5px solid var(--vinho-medio);
     color: var(--vinho);
-    font-family:'Trebuchet MS', sans-serif;
-    font-size:12.5px;
-    padding: 7px 12px;
-    border-radius: 20px;
+    font: 600 14px 'Cabin', sans-serif;
+    padding: 9px 16px;
+    border-radius: 999px;
     cursor:pointer;
     white-space:nowrap;
-    transition: all 0.15s ease;
+    transition: background .15s ease, color .15s ease;
   }
-  .chip:hover{ background: var(--ouro); color:#2b2008; }
+  .chip svg{ width:18px; height:18px; flex-shrink:0; }
+  .chip:hover{ background: var(--vinho); color: var(--creme); }
 
+  /* ---------- Campo de pergunta ---------- */
   .input-bar{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    padding: 10px 14px 16px;
-    background: var(--creme);
+    display:flex; align-items:center; gap:12px;
+    padding: 10px 16px 14px;
     flex-shrink:0;
+    position:relative; z-index:1;
   }
-
-  .input-bar input{
-    flex:1;
-    padding: 12px 16px;
-    border-radius: 24px;
-    border: 1.5px solid var(--creme-escuro);
-    font-family: 'Trebuchet MS', sans-serif;
-    font-size: 16px; /* >=16px evita zoom automático no iOS */
-    outline:none;
-    background:#fff;
+  .campo{
+    flex:1; min-width:0;
+    display:flex; align-items:center;
+    background: var(--papel);
+    border-radius: 999px;
+    border: 1.5px solid transparent;
+    box-shadow: var(--sombra-bolha);
+    padding: 0 20px;
+  }
+  .campo:focus-within{ border-color: var(--ouro); }
+  .campo input{
+    flex:1; min-width:0;
+    border:none; outline:none; background:transparent;
+    padding: 15px 0;
+    font: 16px 'Cabin', sans-serif; /* >=16px evita zoom automático no iOS */
     color: var(--texto);
   }
-  .input-bar input:focus{ border-color: var(--ouro); }
+  .campo input::placeholder{ color: var(--texto-suave); }
 
   .send-btn{
-    width:44px; height:44px;
+    width:54px; height:54px;
     border-radius:50%;
     border:none;
-    background: linear-gradient(135deg, var(--vinho), #7a2338);
-    color: var(--ouro-claro);
-    font-size:18px;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
     flex-shrink:0;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-    transition: transform 0.1s ease;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--papel);
+    background: radial-gradient(circle at 35% 30%, var(--vinho-medio), var(--vinho) 60%, var(--vinho-escuro));
+    box-shadow: 0 0 0 3px rgba(255,250,241,.9), 0 4px 12px rgba(60,10,20,.35);
+    cursor:pointer;
+    transition: transform .1s ease;
   }
-  .send-btn:active{ transform: scale(0.92); }
-  .send-btn:disabled{ opacity:0.5; cursor:not-allowed; }
+  .send-btn svg{ width:24px; height:24px; margin-left:-2px; }
+  .send-btn:active{ transform: scale(.92); }
+  .send-btn:disabled{ opacity:.55; cursor:not-allowed; }
+
+  .rodape{
+    position:relative;
+    flex-shrink:0;
+    height: calc(24px + env(safe-area-inset-bottom));
+    background: linear-gradient(var(--vinho), var(--vinho-escuro));
+  }
+  .rodape .onda{ top:-1px; height:18px; }
+  .rodape .onda .fundo{ fill:#f5dcbd; } /* tom da base da ilustração */
 
   /* =========================================================================
-     RESPONSIVIDADE — TELAS MAIORES (desktop / tablet paisagem)
-     Este bloco fica por último de propósito: como várias regras aqui têm a
-     mesma especificidade das regras "base" acima (ex.: .header, .chat-area),
-     em CSS quem vier depois no arquivo vence em caso de empate — colocar a
-     media query no final garante que ela realmente sobrescreva o visual de
-     celular, em vez de o contrário.
-     No celular (largura < 769px) o app roda em tela cheia, como um app
-     instalado. A partir de 769px ele vira um cartão de aplicativo web com
-     coluna lateral — nada de "celular esticado" no navegador.
+     DESKTOP / TABLET PAISAGEM — fica por último para vencer as regras acima.
      ========================================================================= */
   @media (min-width: 769px){
-    body{ padding: 32px; }
+    body{ padding: 32px; background: #2d0e18; }
+
+    .fundo-igreja{
+      display:block; position:fixed; right:0; bottom:0;
+      height:78vh; width:auto;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 40%);
+              mask-image: linear-gradient(to right, transparent, #000 40%);
+      pointer-events:none;
+    }
+    .fundo-folhas{
+      display:block; position:fixed; left:0; bottom:0;
+      height:44vh; width:auto;
+      -webkit-mask-image: linear-gradient(to top, #000 60%, transparent);
+              mask-image: linear-gradient(to top, #000 60%, transparent);
+      pointer-events:none;
+    }
 
     .app-shell{
       width: min(1080px, 100%);
-      height: min(760px, 90dvh);
-      max-height: 90dvh;
-      border-radius: 22px;
-      box-shadow: 0 30px 70px var(--sombra);
+      height: min(780px, 92dvh);
+      border-radius: 24px;
+      box-shadow: 0 30px 80px rgba(0,0,0,.45), 0 0 0 1px rgba(214,166,64,.35);
       flex-direction: row;
       align-items: stretch;
+      position:relative;
+      z-index:1;
     }
 
     .sidebar{
@@ -337,72 +330,43 @@
       width: 300px;
       flex-shrink:0;
       flex-direction:column;
-      background: linear-gradient(165deg, var(--vinho), #2c0a13 85%);
+      background: linear-gradient(165deg, var(--vinho-medio), var(--vinho) 40%, var(--vinho-escuro));
       color: var(--creme);
-      padding: 32px 26px;
-      border-right: 4px solid var(--ouro);
+      padding: 32px 24px;
+      border-right: 3px solid var(--ouro);
       overflow-y:auto;
     }
-
-    .sidebar .brasao-grande{
-      width:64px; height:64px;
-      border-radius:50%;
-      background: radial-gradient(circle at 35% 30%, var(--ouro-claro), var(--ouro) 60%, #8a6c15 100%);
-      display:flex; align-items:center; justify-content:center;
-      font-size:30px;
-      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.35), 0 3px 10px rgba(0,0,0,0.4);
-      margin-bottom:18px;
-    }
-
-    .sidebar h1{ margin:0 0 4px; font-size:23px; letter-spacing:0.4px; }
-
-    .sidebar .subtitulo{
-      font-family:'Trebuchet MS', sans-serif;
-      font-size:12.5px;
-      opacity:0.85;
-      display:block;
-      margin-bottom:18px;
-    }
-
-    .sidebar .descricao{
-      font-family:'Trebuchet MS', sans-serif;
-      font-size:13px;
-      line-height:1.6;
-      opacity:0.92;
-      margin: 0 0 24px;
-    }
-
+    .sidebar .brasao{ width:72px; height:72px; margin-bottom:18px; }
+    .sidebar h1{ margin:0 0 6px; font-size:25px; font-weight:700; }
+    .sidebar .sub{ font-size:14px; opacity:.9; display:flex; align-items:center; margin-bottom:18px; }
+    .sidebar .descricao{ font-size:14px; line-height:1.6; opacity:.92; margin: 0 0 24px; }
     .sidebar .temas-label{
-      font-family:'Trebuchet MS', sans-serif;
-      font-size:11px;
-      text-transform:uppercase;
-      letter-spacing:1px;
-      opacity:0.7;
-      margin-bottom:10px;
+      font-size:11.5px; text-transform:uppercase; letter-spacing:1px;
+      color: var(--ouro-claro); margin-bottom:10px; font-weight:600;
     }
-
     .sidebar-chip{
-      display:block;
-      width:100%;
-      text-align:left;
-      background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(232,201,107,0.35);
+      display:flex; align-items:center; gap:10px;
+      width:100%; text-align:left;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(241,208,122,.35);
       color: var(--creme);
-      font-family:'Trebuchet MS', sans-serif;
-      font-size:13px;
-      padding: 10px 12px;
-      border-radius: 10px;
+      font: 500 14px 'Cabin', sans-serif;
+      padding: 10px 14px;
+      border-radius: 999px;
       cursor:pointer;
       margin-bottom:8px;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: background .15s ease, border-color .15s ease;
     }
-    .sidebar-chip:hover{ background: rgba(232,201,107,0.18); border-color: var(--ouro); }
+    .sidebar-chip svg{ width:18px; height:18px; color: var(--ouro-claro); flex-shrink:0; }
+    .sidebar-chip:hover{ background: rgba(241,208,122,.18); border-color: var(--ouro); }
 
-    .header{ border-radius: 0 22px 0 0; }
+    .header{ padding-top:20px; }
     .chips{ display:none; } /* no desktop os temas ficam na barra lateral */
-    .input-bar{ padding-bottom:16px; border-radius: 0 0 22px 0; }
-    .chat-area{ padding: 22px 28px; }
-    .msg{ max-width: 68%; }
+    .chat-area{ padding: 24px 32px; }
+    .input-bar{ padding: 10px 28px 16px; }
+    .linha-bot{ max-width: 74%; }
+    .msg.user{ max-width: 64%; }
+    .rodape{ height: 22px; }
   }
 
   @media (min-width: 1180px){
@@ -412,65 +376,109 @@
 </head>
 <body>
 
+<!-- Ícones e ilustração (reaproveitados com <use>) -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-igreja" viewBox="0 0 24 24">
+      <path fill="currentColor" fill-rule="evenodd" d="M11.2 1h1.6v2h1.7v1.5h-1.7V6l3.7 3.2V11H19v10H5V11h2.5V9.2L11.2 6V4.5H9.5V3h1.7zM10.3 21v-4a1.7 1.7 0 0 1 3.4 0v4zM7 13.5h1.6V16H7zm8.4 0H17V16h-1.6zM11.2 10h1.6v2.4h-1.6z"/>
+    </symbol>
+    <symbol id="i-museu" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2 2 7v2h20V7zM4 10h2.5v8H4zm4.5 0H11v8H8.5zm4.5 0h2.5v8H13zm4.5 0H20v8h-2.5zM2 19.5h20V22H2z"/>
+    </symbol>
+    <symbol id="i-teatro" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M2 2.5h20v3H2zM3 7h3.5c.3 6 1.6 10.5 3.5 14.5H3zm18 0h-3.5c-.3 6-1.6 10.5-3.5 14.5H21z"/>
+    </symbol>
+    <symbol id="i-mapa" viewBox="0 0 24 24">
+      <path fill="currentColor" fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 4.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z"/>
+    </symbol>
+    <symbol id="i-jabuticaba" viewBox="0 0 24 24">
+      <g fill="currentColor"><circle cx="7.5" cy="16" r="4.2"/><circle cx="16.5" cy="16" r="4.2"/><circle cx="12" cy="9.5" r="4.2"/><path d="M12.4 5.4c.8-2 2.8-3.4 5.6-3.4-.9 2.2-3 3.4-5.6 3.4z"/></g>
+    </symbol>
+    <symbol id="i-gota" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M12 2s-6.5 7.4-6.5 12.5a6.5 6.5 0 0 0 13 0C18.5 9.4 12 2 12 2z"/>
+    </symbol>
+    <symbol id="i-enviar" viewBox="0 0 24 24">
+      <path fill="currentColor" d="M2.6 10.6 20.4 3.1c.6-.3 1.2.3 1 .9l-7.5 17.8c-.3.7-1.3.6-1.5-.1l-1.9-6.7-6.7-1.9c-.8-.2-.8-1.2-.2-1.5z"/>
+    </symbol>
+  </defs>
+</svg>
+
+<img class="fundo-igreja" src="img/igreja-lateral.webp" alt="">
+<img class="fundo-folhas" src="img/folhas.webp" alt="">
+
 <div class="app-shell">
   <aside class="sidebar">
-    <div class="brasao-grande">⛪</div>
+    <img class="brasao" src="img/brasao.webp" alt="">
     <h1>Guia de Sabará</h1>
-    <span class="subtitulo"><span class="status-dot"></span>Turismo &amp; História • Grupo 9</span>
+    <span class="sub"><span class="status-dot"></span>Turismo • História</span>
     <p class="descricao">Sabará (MG) é a "Terra da Jabuticaba" e guardiã de um dos conjuntos de Barroco Mineiro mais ricos do Brasil. Pergunte sobre igrejas setecentistas, museus, lendas e gastronomia local.</p>
     <span class="temas-label">Temas populares</span>
-    <button class="sidebar-chip" data-q="Qual a história da Igreja de Nossa Senhora do Ó?">Igreja do Ó</button>
-    <button class="sidebar-chip" data-q="O que é o Museu do Ouro e por que ele é importante?">Museu do Ouro</button>
-    <button class="sidebar-chip" data-q="Me conte sobre o Teatro Municipal de Sabará.">Teatro Municipal</button>
-    <button class="sidebar-chip" data-q="O que ver no Centro Histórico de Sabará?">Centro Histórico</button>
-    <button class="sidebar-chip" data-q="Por que Sabará é conhecida como Terra da Jabuticaba?">Terra da Jabuticaba</button>
-    <button class="sidebar-chip" data-q="Qual a lenda do Chafariz do Kaquende?">Lenda do Kaquende</button>
+    <button class="sidebar-chip" data-q="Qual a história da Igreja de Nossa Senhora do Ó?"><svg><use href="#i-igreja"/></svg>Igreja do Ó</button>
+    <button class="sidebar-chip" data-q="O que é o Museu do Ouro e por que ele é importante?"><svg><use href="#i-museu"/></svg>Museu do Ouro</button>
+    <button class="sidebar-chip" data-q="Me conte sobre o Teatro Municipal de Sabará."><svg><use href="#i-teatro"/></svg>Teatro Municipal</button>
+    <button class="sidebar-chip" data-q="O que ver no Centro Histórico de Sabará?"><svg><use href="#i-mapa"/></svg>Centro Histórico</button>
+    <button class="sidebar-chip" data-q="Por que Sabará é conhecida como Terra da Jabuticaba?"><svg><use href="#i-jabuticaba"/></svg>Terra da Jabuticaba</button>
+    <button class="sidebar-chip" data-q="Qual a lenda do Chafariz do Kaquende?"><svg><use href="#i-gota"/></svg>Lenda do Kaquende</button>
   </aside>
 
   <div class="main-col">
     <div class="header">
+      <img class="silhueta" src="img/igreja-topo.webp" alt="">
       <div class="header-top">
-        <div class="brasao">⛪</div>
+        <img class="brasao" src="img/brasao.webp" alt="">
         <div class="header-title">
           <h1>Guia de Sabará</h1>
-          <span><span class="status-dot"></span>Turismo &amp; História • Grupo 9</span>
+          <span class="sub"><span class="status-dot"></span>Turismo • História</span>
         </div>
         <button id="installBtn">Instalar app</button>
       </div>
+      <svg class="onda" viewBox="0 0 400 26" preserveAspectRatio="none" aria-hidden="true">
+        <path class="fundo" d="M0 18C90 4 170 4 250 12S360 26 400 8V26H0z"/>
+        <path class="linha" d="M0 18C90 4 170 4 250 12S360 26 400 8"/>
+      </svg>
     </div>
 
+    <img class="marca" src="img/fundo-conversa.webp" alt="">
+
     <div class="chat-area" id="chatArea" role="log" aria-live="polite" aria-label="Conversa com o Guia de Sabará">
-      <div class="msg bot">
-        <span class="tag">Guia de Sabará</span>
-        <span id="saudacao">Olá</span>! Sou o assistente turístico de Sabará (MG) 🏛️🫐 — a "Terra da Jabuticaba", que também guarda um dos conjuntos de Barroco Mineiro mais ricos do Brasil. Posso contar sobre suas igrejas setecentistas, o Museu do Ouro, o Teatro Municipal, o Festival da Jabuticaba e muito mais. O que você quer descobrir?
+      <div class="linha-bot">
+        <img class="avatar" src="img/avatar.webp" alt="">
+        <div class="msg bot">
+          <span id="saudacao">Olá</span>! Sou o assistente turístico de Sabará (MG) 🏛️ — a "Terra da Jabuticaba", que também guarda um dos conjuntos de Barroco Mineiro mais ricos do Brasil. Posso contar sobre suas igrejas setecentistas, o Museu do Ouro, o Teatro Municipal, o Festival da Jabuticaba e muito mais. O que você quer descobrir?
+          <span class="hora" id="horaInicial"></span>
+        </div>
       </div>
     </div>
 
     <div class="chips" id="chips">
-      <div class="chip" data-q="Qual a história da Igreja de Nossa Senhora do Ó?">Igreja do Ó</div>
-      <div class="chip" data-q="O que é o Museu do Ouro e por que ele é importante?">Museu do Ouro</div>
-      <div class="chip" data-q="Me conte sobre o Teatro Municipal de Sabará.">Teatro Municipal</div>
-      <div class="chip" data-q="O que ver no Centro Histórico de Sabará?">Centro Histórico</div>
-      <div class="chip" data-q="Por que Sabará é conhecida como Terra da Jabuticaba?">Terra da Jabuticaba</div>
-      <div class="chip" data-q="Qual a lenda do Chafariz do Kaquende?">Lenda do Kaquende</div>
+      <button class="chip" data-q="Qual a história da Igreja de Nossa Senhora do Ó?"><svg><use href="#i-igreja"/></svg>Igreja do Ó</button>
+      <button class="chip" data-q="O que é o Museu do Ouro e por que ele é importante?"><svg><use href="#i-museu"/></svg>Museu do Ouro</button>
+      <button class="chip" data-q="Me conte sobre o Teatro Municipal de Sabará."><svg><use href="#i-teatro"/></svg>Teatro Municipal</button>
+      <button class="chip" data-q="O que ver no Centro Histórico de Sabará?"><svg><use href="#i-mapa"/></svg>Centro Histórico</button>
+      <button class="chip" data-q="Por que Sabará é conhecida como Terra da Jabuticaba?"><svg><use href="#i-jabuticaba"/></svg>Terra da Jabuticaba</button>
+      <button class="chip" data-q="Qual a lenda do Chafariz do Kaquende?"><svg><use href="#i-gota"/></svg>Lenda do Kaquende</button>
     </div>
 
     <div class="input-bar">
-      <input type="text" id="userInput" placeholder="Pergunte sobre Sabará..." autocomplete="off" maxlength="500" aria-label="Sua pergunta sobre Sabará">
-      <button class="send-btn" id="sendBtn" title="Enviar" aria-label="Enviar pergunta">➤</button>
+      <label class="campo">
+        <input type="text" id="userInput" placeholder="Pergunte sobre Sabará..." autocomplete="off" maxlength="500" aria-label="Sua pergunta sobre Sabará">
+      </label>
+      <button class="send-btn" id="sendBtn" title="Enviar" aria-label="Enviar pergunta"><svg aria-hidden="true"><use href="#i-enviar"/></svg></button>
+    </div>
+
+    <div class="rodape" aria-hidden="true">
+      <svg class="onda" viewBox="0 0 400 18" preserveAspectRatio="none">
+        <path class="fundo" d="M0 10C60 2 110 4 170 10S320 18 400 6V0H0z"/>
+        <path class="linha" d="M0 10C60 2 110 4 170 10S320 18 400 6"/>
+      </svg>
     </div>
   </div>
 </div>
 
 <script>
-/* =========================================================================
-   CONFIGURAÇÃO DA API — GOOGLE GEMINI
- guarda o GEMINI_API_KEY como variável de
-   ambiente no servidor .*/
+/* O servidor (netlify/functions/chat.js) busca o conhecimento de Sabará e
+   chama a IA; o front-end só envia o histórico da conversa e a pergunta. */
 const CHAT_ENDPOINT = "/.netlify/functions/chat";
-
-// conhecimento de Sabará antes de chamar o Gemini. O front-end só envia o
-// histórico da conversa e a pergunta atual.
 
 const chatArea = document.getElementById('chatArea');
 const userInput = document.getElementById('userInput');
@@ -479,19 +487,20 @@ const chips = document.getElementById('chips');
 
 let historico = []; // histórico (pares pergunta/resposta que deram certo)
 
+const horaAgora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
 // saudação conforme a hora do dia do usuário
 (function saudacao(){
   const h = new Date().getHours();
   const t = h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
   const el = document.getElementById('saudacao');
   if(el) el.textContent = t;
+  const hr = document.getElementById('horaInicial');
+  if(hr) hr.textContent = horaAgora();
 })();
 
 // Escapa HTML bruto (segurança) e depois converte uma sintaxe simples de
-// Markdown (links, negrito, quebras de linha) em HTML real. O Gemini às
-// vezes devolve texto em Markdown (ex.: "[Ótimo+App](https://...)"), que sem
-// essa conversão apareceria literalmente na tela em vez de virar um link
-// clicável.
+// Markdown (links, negrito, quebras de linha) em HTML real.
 function formatBotText(text) {
   const escaped = text
     .replace(/&/g, "&amp;")
@@ -499,19 +508,32 @@ function formatBotText(text) {
     .replace(/>/g, "&gt;");
 
   return escaped
-    // [texto](url) -> <a href="url">texto</a>
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
-    // **negrito** -> <strong>negrito</strong>
     .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    // quebra de linha -> <br>
     .replace(/\n/g, "<br>");
+}
+
+// linha do bot: avatar + balão
+function linhaBot(){
+  const row = document.createElement('div');
+  row.className = 'linha-bot';
+  row.innerHTML = '<img class="avatar" src="img/avatar.webp" alt="">';
+  return row;
+}
+
+function carimboHora(div){
+  const h = document.createElement('span');
+  h.className = 'hora';
+  h.textContent = horaAgora();
+  div.appendChild(h);
 }
 
 function addMessage(text, sender, tag, sources){
   const div = document.createElement('div');
   div.className = `msg ${sender}`;
+  let node = div;
   if(sender === 'bot'){
-    div.innerHTML = `<span class="tag">${tag || 'Guia de Sabará'}</span>${formatBotText(text)}`;
+    div.innerHTML = (tag ? `<span class="tag">${tag}</span>` : '') + formatBotText(text);
     const validas = (sources || []).filter((s) => /^https?:\/\//.test(s.url || ''));
     if(validas.length){
       const box = document.createElement('div');
@@ -526,20 +548,25 @@ function addMessage(text, sender, tag, sources){
       });
       div.appendChild(box);
     }
+    node = linhaBot();
+    node.appendChild(div);
   } else {
     div.textContent = text;
   }
-  chatArea.appendChild(div);
+  carimboHora(div);
+  chatArea.appendChild(node);
   chatArea.scrollTop = chatArea.scrollHeight;
   return div;
 }
 
 function showTyping(){
+  const row = linhaBot();
+  row.id = 'typingIndicator';
   const div = document.createElement('div');
   div.className = 'msg typing';
-  div.id = 'typingIndicator';
   div.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div>`;
-  chatArea.appendChild(div);
+  row.appendChild(div);
+  chatArea.appendChild(row);
   chatArea.scrollTop = chatArea.scrollHeight;
 }
 
@@ -584,7 +611,6 @@ async function enviarPergunta(pergunta){
   sendBtn.disabled = true;
   showTyping();
 
-  // A pergunta atual vai uma única vez (antes ela era enviada duplicada).
   const pergUser = { role: "user", parts: [{ text: pergunta }] };
   const contents = [...historico.slice(-MAX_HISTORICO), pergUser];
 
