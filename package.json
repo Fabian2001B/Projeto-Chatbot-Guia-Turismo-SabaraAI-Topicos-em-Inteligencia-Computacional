@@ -5,9 +5,11 @@
     "build:kb": "node scripts/chunk-kb.js && node scripts/embed-kb.js",
     "build:transporte": "node scripts/build-transporte.js",
     "test": "node --test tests/chat.test.js",
-    "eval": "node scripts/eval.js"
+    "eval": "node scripts/eval.js",
+    "eventos": "node scripts/buscar-eventos.js"
   },
   "dependencies": {
+    "@netlify/blobs": "^8.2.0",
     "dotenv": "^17.4.2"
   }
 }

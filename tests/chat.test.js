@@ -14,7 +14,11 @@ const assert = require("node:assert");
 const { sanitizeContents, rateLimit, originAllowed } = require("../netlify/functions/lib/guard");
 const T = require("../netlify/functions/lib/transport");
 const { buildRetrievalQuery, createRetriever, hashOf } = require("../netlify/functions/lib/retrieval");
-const { handler } = require("../netlify/functions/chat");
+const chat = require("../netlify/functions/chat");
+const { handler } = chat;
+const EV = require("../netlify/functions/lib/eventos");
+const { executarBusca } = require("../netlify/functions/lib/eventos-busca");
+chat._setLeitorEventos(async () => ({ eventos: [] })); // sem Netlify Blobs nos testes
 
 const u = (t) => ({ role: "user", parts: [{ text: t }] });
 const m = (t) => ({ role: "model", parts: [{ text: t }] });
@@ -190,4 +194,75 @@ test("handler: rate limit por IP responde 429 com Retry-After", async () => {
   assert.strictEqual(r.statusCode, 429);
   assert.ok(r.headers["Retry-After"]);
   process.env.RATE_LIMIT_PER_MIN = "1000";
+});
+
+// ---------- eventos oficiais (busca automática) ----------
+const HOJE = "2026-11-11";
+test("eventos: data na página aceita formatos comuns e exige o ano", () => {
+  assert.ok(EV.dataNaPagina("O Festival acontece nos dias 20, 21 e 22 de novembro de 2026 em Sabará", "2026-11-20"));
+  assert.ok(EV.dataNaPagina("Programação 2026: dia 20/11 no Centro", "2026-11-20"));
+  assert.strictEqual(EV.dataNaPagina("Festival em 20 de novembro de 2025", "2026-11-20"), false, "ano errado");
+  assert.strictEqual(EV.dataNaPagina("2026: festival dia 27 de novembro", "2026-11-20"), false, "dia errado");
+});
+test("eventos: normalização descarta datas passadas, inválidas e muito distantes", () => {
+  const base = { titulo: "Festival da Jabuticaba", fonte_url: "https://sabara.mg.gov.br/x" };
+  assert.ok(EV.normalizarEvento({ ...base, data_inicio: "2026-11-20" }, HOJE));
+  assert.strictEqual(EV.normalizarEvento({ ...base, data_inicio: "2026-10-01" }, HOJE), null);
+  assert.strictEqual(EV.normalizarEvento({ ...base, data_inicio: "2026-02-30" }, HOJE), null);
+  assert.strictEqual(EV.normalizarEvento({ ...base, data_inicio: "2028-01-01" }, HOJE), null);
+  assert.deepStrictEqual(EV.extrairLista('```json\n[{"a":1}]\n```'), [{ a: 1 }]);
+  assert.deepStrictEqual(EV.extrairLista("não achei nada"), []);
+});
+test("eventos: conferência exige domínio confiável, nome e data na página", () => {
+  const evento = EV.normalizarEvento({ titulo: "Festival da Jabuticaba", data_inicio: "2026-11-20", fonte_url: "https://blog-qualquer.com/x" }, HOJE);
+  const texto = "Sabará recebe o Festival da Jabuticaba de 20 a 22 de novembro de 2026";
+  assert.strictEqual(EV.conferirEvento(evento, [{ url: "https://blog-qualquer.com/x", texto }]), null, "domínio fora da lista");
+  const ok = EV.conferirEvento(evento, [{ url: "https://blog-qualquer.com/x", texto }, { url: "https://www.sabara.mg.gov.br/noticia", texto }]);
+  assert.strictEqual(ok.fonte_url, "https://www.sabara.mg.gov.br/noticia");
+  assert.strictEqual(EV.conferirEvento(evento, [{ url: "https://sabara.mg.gov.br/n", texto: "Sabará 2026: Festival de Inverno dia 20 de novembro" }]), null, "nome não bate");
+});
+test("eventos: mescla mantém vigentes, remove passados e duplicados", () => {
+  const a = { titulo: "Festa A", data_inicio: "2026-11-01", data_fim: null };
+  const b = { titulo: "Festival B", data_inicio: "2026-12-05", data_fim: null };
+  const r = EV.mesclar([a, b], [{ ...b, local: "Centro" }], HOJE);
+  assert.strictEqual(r.length, 1);
+  assert.strictEqual(r[0].local, "Centro");
+});
+test("eventos: busca completa aprova só o evento confirmado na página oficial", async () => {
+  const resposta = JSON.stringify([
+    { titulo: "Festival da Jabuticaba", data_inicio: "2026-11-20", data_fim: "2026-11-22", local: "Centro Histórico", descricao: "Festa da fruta", fonte_url: "https://www.sabara.mg.gov.br/festival" },
+    { titulo: "Show inventado", data_inicio: "2026-12-01", fonte_url: "https://www.sabara.mg.gov.br/noticias/turismo/festival" }
+  ]);
+  const pedidos = [];
+  const fetchImpl = async (url, opts = {}) => {
+    url = String(url);
+    if (url.includes(":generateContent")) { pedidos.push(JSON.parse(opts.body)); return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: resposta }] } }] }), { status: 200 }); }
+    if (url === "https://www.sabara.mg.gov.br/noticias/turismo") return new Response('<a href="/noticias/turismo/festival">Festival da Jabuticaba 2026 em Sabará</a><a href="/noticias/geral/edital-1">Edital de licitação número 1</a>', { status: 200 });
+    if (url === "https://www.sabara.mg.gov.br/noticias/turismo/festival") return new Response("<html><script>x</script><p>Sabará: Festival da Jabuticaba de 20 a 22 de novembro de 2026</p></html>", { status: 200 });
+    return new Response("not found", { status: 404 });
+  };
+  const r = await executarBusca({ apiKey: "k", hojeISO: HOJE, fetchImpl });
+  assert.deepStrictEqual(r.aprovados.map((e) => e.titulo), ["Festival da Jabuticaba"]);
+  assert.deepStrictEqual(r.recusados, ["Show inventado"]);
+  assert.strictEqual(r.aprovados[0].verificado_em, HOJE);
+  assert.strictEqual(r.aprovados[0].fonte_url, "https://www.sabara.mg.gov.br/noticias/turismo/festival");
+  const prompt = pedidos[0].contents[0].parts[0].text;
+  assert.ok(prompt.includes('<materia url="https://www.sabara.mg.gov.br/noticias/turismo/festival">'), "só a matéria de evento vai para o modelo");
+  assert.ok(!prompt.includes("edital-1"));
+  assert.ok(!pedidos[0].tools, "sem busca do Google (não liberada no plano grátis)");
+});
+test("handler: eventos vigentes entram no prompt com a fonte", async () => {
+  chat._setLeitorEventos(async () => ({ eventos: [
+    { titulo: "Festival da Jabuticaba", data_inicio: "2099-11-20", data_fim: "2099-11-22", local: "Centro", fonte_url: "https://www.sabara.mg.gov.br/festival", verificado_em: "2099-11-01" },
+    { titulo: "Evento antigo", data_inicio: "2000-01-01", data_fim: null, fonte_url: "https://www.sabara.mg.gov.br/a", verificado_em: "2000-01-01" }
+  ] }));
+  try {
+    const calls = mockFetch([gemOk("Será de 20 a 22/11.")]);
+    await handler(ev([u("Quando é o Festival da Jabuticaba?")]));
+    const sys = JSON.parse(calls.find((c) => c.url.includes(":generateContent")).opts.body).system_instruction.parts[0].text;
+    assert.match(sys, /<eventos_oficiais>[\s\S]*Festival da Jabuticaba: de 20\/11\/2099 a 22\/11\/2099[\s\S]*sabara\.mg\.gov\.br\/festival/);
+    assert.ok(!sys.includes("Evento antigo"));
+  } finally {
+    chat._setLeitorEventos(async () => ({ eventos: [] }));
+  }
 });

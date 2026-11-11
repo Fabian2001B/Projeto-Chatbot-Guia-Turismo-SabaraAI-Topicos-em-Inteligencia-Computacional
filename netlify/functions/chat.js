@@ -17,6 +17,12 @@ const { createRetriever, buildRetrievalQuery } = require("./lib/retrieval");
 const { buildTransportContext, nowInSaoPaulo } = require("./lib/transport");
 const { buildSystemPrompt } = require("./lib/persona");
 const { generate } = require("./lib/llm");
+const { lerEventos } = require("./lib/eventos-store");
+const { vigentes, formatarParaPrompt } = require("./lib/eventos");
+
+// eventos oficiais buscados pela função agendada (base temporária); os testes trocam o leitor
+let leitorEventos = lerEventos;
+exports._setLeitorEventos = (fn) => { leitorEventos = fn || lerEventos; };
 
 const retriever = createRetriever({ chunks: kbChunks, embeddings: kbEmbeddings, meta: kbMeta, semanticWeight: 0.5 });
 if (retriever.stats.withVectors === 0) {
@@ -77,13 +83,18 @@ exports.handler = async (event) => {
   const googleSearch = process.env.ENABLE_GOOGLE_SEARCH === "1";
   const now = nowInSaoPaulo();
 
+  // a leitura dos eventos corre em paralelo com a busca na base
+  const eventosP = Promise.resolve().then(() => leitorEventos(event)).catch(() => null);
   const chunks = await retriever.retrieve(buildRetrievalQuery(question, previous), {
     embed: geminiKey && retriever.stats.withVectors ? (q) => embedQuestion(q, geminiKey) : null,
     topK: 6
   });
   const transport = buildTransportContext(question, previous, now);
+  const hojeISO = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // America/Sao_Paulo
+  const listaEventos = vigentes(((await eventosP) || {}).eventos, hojeISO);
+  const eventos = listaEventos.length ? formatarParaPrompt(listaEventos) : "";
 
-  const base = { nowLabel: now.label, transport: transport && transport.text, googleSearch };
+  const base = { nowLabel: now.label, transport: transport && transport.text, googleSearch, eventos };
   const system = buildSystemPrompt({ ...base, chunks });
   const groqSystem = buildSystemPrompt({ ...base, chunks: chunks.slice(0, 4) }); // free tier do Groq tem limite baixo de tokens
 

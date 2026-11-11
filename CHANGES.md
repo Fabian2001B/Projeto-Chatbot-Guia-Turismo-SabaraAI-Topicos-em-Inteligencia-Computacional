@@ -40,3 +40,15 @@ Pipeline pronto (`kb/transporte/README.md`), mas SEM dados: os Termos do Sou Sab
 - Correções da KB (05/11/2026), conferidas em fontes oficiais: população 129.380 (Censo 2022) e 134.576 (estimativa IBGE 2025); área 302,453 km²; distância até BH ~20 km pela estrada (18 a 25 km, conforme a rota); Festival da Jabuticaba em novembro (39ª edição em 2025); prefeito Sargento Rodolfo (Rodolfo Tadeu da Silva, Republicanos, IBGE Cidades); endereço do Museu do Ouro corrigido para Rua da Intendência, s/n (o "Rua Borba Gato, 7" estava errado; o anexo é no nº 71). Fatos que só existiam nos resumos foram levados aos capítulos (IBRAM no Museu, Aleijadinho no Carmo com autoria documentada, Casa de Ópera no Teatro). Fundação: 1674 (bandeira) e ~1700 (Arraial da Roça Grande) agora explicados juntos.
 - Busca: a similaridade semântica passou a ser normalizada pela faixa real (min-max), como a palavra-chave. Com `(cos+1)/2` quase todo trecho ficava entre 0,75 e 0,85 e a semântica quase não separava os trechos. Fatos trazidos pela busca: 41/45 → 45/45.
 - Evolução: 27/37 (original) → 30/37 (sem "Referências") → 31/37 (busca normalizada) → 34/38 (KB corrigida e gabarito revisado). As falhas restantes são omissões do modelo (fato estava no contexto, mas ficou fora da resposta de até 4 frases).
+
+## Eventos oficiais automáticos (nov/2026)
+- `netlify/functions/eventos-agendado.js`: função agendada, todo dia às 8h (Brasília), definida no `netlify.toml`.
+- Ela lê as notícias do site da Prefeitura (turismo, cultura, geral), abre as matérias que falam de evento e o Gemini (sem busca) extrai os eventos com data.
+- Cada evento é conferido na matéria baixada: domínio confiável, nome e data escritos lá. O que não confere é descartado.
+- Os aprovados vão para uma base temporária no Netlify Blobs (`eventos-sabara`), que descarta eventos passados. O chat usa esses eventos com prioridade e cita a fonte.
+- `npm run eventos` roda a busca na hora no computador (não grava nada).
+- Limites:
+  - A busca do Google dentro do Gemini volta 429 na chave grátis.
+  - Os modelos da Groq com busca na web não estão liberados para a chave.
+  - O Sou Sabará proíbe robôs nos Termos de Uso.
+  - Por isso a fonte é só o site da Prefeitura. Evento que a Prefeitura não publicar não aparece.
