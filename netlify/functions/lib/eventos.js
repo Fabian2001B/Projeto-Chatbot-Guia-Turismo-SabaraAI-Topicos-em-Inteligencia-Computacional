@@ -132,8 +132,51 @@ function formatarParaPrompt(lista) {
   return lista.map((e) => {
     const quando = e.data_fim && e.data_fim !== e.data_inicio ? `de ${dataBR(e.data_inicio)} a ${dataBR(e.data_fim)}` : dataBR(e.data_inicio);
     const dominio = e.fonte_dominio || (() => { try { return new URL(e.fonte_url).hostname.replace(/^www\./, ""); } catch { return "fonte"; } })();
-    return `- ${e.titulo}: ${quando}${e.local ? ` — ${e.local}` : ""}.${e.descricao ? ` ${e.descricao}` : ""} Link da fonte: [fonte: ${dominio}](${e.fonte_url}) (conferido em ${dataBR(e.verificado_em)})`;
+    const conferido = e.manual ? `cadastrado pelo grupo em ${dataBR(e.cadastrado_em)}` : `conferido automaticamente em ${dataBR(e.verificado_em)}`;
+    return `- ${e.titulo}: ${quando}${e.local ? ` — ${e.local}` : ""}.${e.descricao ? ` ${e.descricao}` : ""} Link da fonte: [fonte: ${dominio}](${e.fonte_url}) (${conferido})`;
   }).join("\n");
+}
+
+// ---------- eventos cadastrados à mão (kb/eventos-manuais.json) ----------
+
+// Confere um item do arquivo. Devolve { evento } ou { erro } (mensagem para
+// quem editou o arquivo; o teste automático mostra essas mensagens).
+function validarManual(e, i) {
+  const onde = `evento ${i + 1}${e && e.titulo ? ` ("${e.titulo}")` : ""}`;
+  if (!e || typeof e !== "object") return { erro: `${onde}: não é um objeto` };
+  if (typeof e.titulo !== "string" || e.titulo.trim().length < 4) return { erro: `${onde}: falta "titulo"` };
+  if (!isoValida(e.data_inicio)) return { erro: `${onde}: "data_inicio" deve ser AAAA-MM-DD válida` };
+  if (e.data_fim != null && (!isoValida(e.data_fim) || e.data_fim < e.data_inicio)) return { erro: `${onde}: "data_fim" deve ser AAAA-MM-DD e não antes do início` };
+  if (!/^https:\/\/\S+$/.test(e.fonte_url || "")) return { erro: `${onde}: "fonte_url" deve ser um link https da fonte` };
+  if (!isoValida(e.cadastrado_em)) return { erro: `${onde}: "cadastrado_em" deve ser AAAA-MM-DD` };
+  return {
+    evento: {
+      titulo: e.titulo.trim().slice(0, 120),
+      data_inicio: e.data_inicio,
+      data_fim: e.data_fim || null,
+      local: e.local ? String(e.local).trim().slice(0, 120) : null,
+      descricao: e.descricao ? String(e.descricao).trim().slice(0, 240) : null,
+      fonte_url: e.fonte_url,
+      cadastrado_em: e.cadastrado_em,
+      manual: true
+    }
+  };
+}
+
+function carregarManuais(arquivo) {
+  const eventos = [], erros = [];
+  ((arquivo && arquivo.eventos) || []).forEach((e, i) => {
+    const r = validarManual(e, i);
+    if (r.erro) erros.push(r.erro); else eventos.push(r.evento);
+  });
+  return { eventos, erros };
+}
+
+// Manuais primeiro; um automático some se já houver um manual no mesmo dia
+// com nome parecido (ex.: "Festival da Jabuticaba" e "40º Festival da Jabuticaba").
+function juntarComManuais(manuais, automaticos) {
+  const resto = (automaticos || []).filter((a) => !manuais.some((m) => m.data_inicio === a.data_inicio && (tituloNaPagina(m.titulo, a.titulo) || tituloNaPagina(a.titulo, m.titulo))));
+  return [...manuais, ...resto].sort((a, b) => a.data_inicio.localeCompare(b.data_inicio));
 }
 
 // Corta o menu do site: começa no título da matéria, se achar.
@@ -158,5 +201,6 @@ ${docs}`;
 
 module.exports = {
   DOMINIOS, dominioConfiavel, extrairLista, normalizarEvento, textoDaPagina,
-  dataNaPagina, tituloNaPagina, conferirEvento, mesclar, vigentes, formatarParaPrompt, promptDeExtracao, recortarMateria
+  dataNaPagina, tituloNaPagina, conferirEvento, mesclar, vigentes, formatarParaPrompt, promptDeExtracao, recortarMateria,
+  validarManual, carregarManuais, juntarComManuais
 };

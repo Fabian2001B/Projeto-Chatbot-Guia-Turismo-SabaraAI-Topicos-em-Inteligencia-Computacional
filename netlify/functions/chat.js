@@ -18,11 +18,16 @@ const { buildTransportContext, nowInSaoPaulo } = require("./lib/transport");
 const { buildSystemPrompt } = require("./lib/persona");
 const { generate } = require("./lib/llm");
 const { lerEventos } = require("./lib/eventos-store");
-const { vigentes, formatarParaPrompt } = require("./lib/eventos");
+const { vigentes, formatarParaPrompt, carregarManuais, juntarComManuais } = require("./lib/eventos");
 
 // eventos oficiais buscados pela função agendada (base temporária); os testes trocam o leitor
 let leitorEventos = lerEventos;
 exports._setLeitorEventos = (fn) => { leitorEventos = fn || lerEventos; };
+
+// eventos cadastrados à mão pelo grupo (kb/eventos-manuais.json); item inválido é ignorado
+let manuais = carregarManuais(require("../../kb/eventos-manuais.json"));
+if (manuais.erros.length) console.warn("[eventos] itens ignorados em kb/eventos-manuais.json:", manuais.erros.join("; "));
+exports._setEventosManuais = (arquivo) => { manuais = carregarManuais(arquivo); };
 
 const retriever = createRetriever({ chunks: kbChunks, embeddings: kbEmbeddings, meta: kbMeta, semanticWeight: 0.5 });
 if (retriever.stats.withVectors === 0) {
@@ -91,7 +96,7 @@ exports.handler = async (event) => {
   });
   const transport = buildTransportContext(question, previous, now);
   const hojeISO = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // America/Sao_Paulo
-  const listaEventos = vigentes(((await eventosP) || {}).eventos, hojeISO);
+  const listaEventos = vigentes(juntarComManuais(manuais.eventos, ((await eventosP) || {}).eventos), hojeISO);
   const eventos = listaEventos.length ? formatarParaPrompt(listaEventos) : "";
 
   const base = { nowLabel: now.label, transport: transport && transport.text, googleSearch, eventos };

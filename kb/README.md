@@ -55,3 +55,20 @@ ordem alfabética, concatena e gera `netlify/functions/kb-chunks.json`.
 | 41-onde-ficar-hospedagem.md | Onde ficar: pousadas e hotéis (com link do Google Maps) |
 | 42-onde-comer-restaurantes.md | Onde comer: restaurantes por região (com link do Google Maps) |
 | 43-ecoturismo-parques.md | Ecoturismo: Arraial Velho, Pompéu, Quinta dos Cristais, Chácara do Lessa |
+
+## Cadastrar um evento à mão
+
+Além da busca automática diária no site da Prefeitura, o grupo pode cadastrar eventos em `kb/eventos-manuais.json`. Serve para eventos divulgados em outro lugar, como o Instagram da Prefeitura ou o jornal. O guia usa esses eventos com prioridade e mostra o link da fonte.
+
+1. Abra `kb/eventos-manuais.json`. Dá para editar no próprio GitHub, pelo lápis.
+2. Copie um bloco `{ ... }` dentro de `"eventos"` e troque os dados. Separe cada bloco do próximo com vírgula.
+   - **Obrigatórios:**
+     - `titulo`;
+     - `data_inicio` no formato `AAAA-MM-DD`;
+     - `fonte_url`, o link da página onde a data aparece;
+     - `cadastrado_em`, o dia em que você conferiu.
+   - **Opcionais:** `data_fim`, `local` e `descricao`.
+3. Se estiver no computador, rode `npm test`. O teste "eventos manuais" aponta o erro com o número do evento, por exemplo "evento 2: data_inicio deve ser AAAA-MM-DD".
+4. Faça commit. O Netlify publica sozinho em cerca de 1 minuto.
+
+Eventos que já passaram somem sozinhos do guia. Um evento com erro no arquivo é ignorado, e os outros continuam funcionando.

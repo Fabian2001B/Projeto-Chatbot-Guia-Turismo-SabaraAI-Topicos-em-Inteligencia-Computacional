@@ -1,0 +1,14 @@
+{
+  "_como_usar": "Eventos cadastrados à mão pelo grupo (complementam a busca automática no site da Prefeitura). Um objeto por evento. Obrigatórios: titulo, data_inicio (AAAA-MM-DD), fonte_url (link da página oficial ou notícia onde a data aparece) e cadastrado_em (AAAA-MM-DD, dia em que você conferiu). Opcionais: data_fim, local, descricao (até 240 caracteres). Eventos que já passaram somem sozinhos do guia; pode apagá-los daqui quando quiser. Depois de editar: rode npm test (confere o arquivo) e faça commit; o Netlify publica sozinho.",
+  "eventos": [
+    {
+      "titulo": "40º Festival da Jabuticaba de Sabará",
+      "data_inicio": "2026-11-19",
+      "data_fim": "2026-11-22",
+      "local": "Centro Histórico de Sabará",
+      "descricao": "40ª edição do festival, com programação gratuita e expectativa de 200 mil visitantes.",
+      "fonte_url": "https://sousabara.com.br/noticias/festival-da-jabuticaba-de-sabara-celebra-40-anos-com-programacao-gratuita-e-expectativa-de-200-mil-visitantes/",
+      "cadastrado_em": "2026-11-11"
+    }
+  ]
+}

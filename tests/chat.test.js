@@ -19,6 +19,7 @@ const { handler } = chat;
 const EV = require("../netlify/functions/lib/eventos");
 const { executarBusca } = require("../netlify/functions/lib/eventos-busca");
 chat._setLeitorEventos(async () => ({ eventos: [] })); // sem Netlify Blobs nos testes
+chat._setEventosManuais({ eventos: [] }); // testes não dependem do arquivo real (exceto o teste dele)
 
 const u = (t) => ({ role: "user", parts: [{ text: t }] });
 const m = (t) => ({ role: "model", parts: [{ text: t }] });
@@ -264,5 +265,43 @@ test("handler: eventos vigentes entram no prompt com a fonte", async () => {
     assert.ok(!sys.includes("Evento antigo"));
   } finally {
     chat._setLeitorEventos(async () => ({ eventos: [] }));
+  }
+});
+
+// ---------- eventos cadastrados à mão ----------
+test("eventos manuais: o arquivo kb/eventos-manuais.json está válido", () => {
+  const r = EV.carregarManuais(require("../kb/eventos-manuais.json"));
+  assert.deepStrictEqual(r.erros, [], "corrija kb/eventos-manuais.json: " + r.erros.join("; "));
+});
+test("eventos manuais: mensagens claras para erros comuns", () => {
+  const r = EV.carregarManuais({ eventos: [
+    { titulo: "Festa X", data_inicio: "20/11/2026", fonte_url: "https://a.gov.br", cadastrado_em: "2026-11-11" },
+    { titulo: "Festa Y", data_inicio: "2026-11-20", fonte_url: "", cadastrado_em: "2026-11-11" },
+    { titulo: "Festa Z", data_inicio: "2026-11-20", data_fim: "2026-11-19", fonte_url: "https://a.gov.br", cadastrado_em: "2026-11-11" },
+    { titulo: "Festa OK", data_inicio: "2026-11-20", fonte_url: "https://a.gov.br", cadastrado_em: "2026-11-11" }
+  ] });
+  assert.strictEqual(r.eventos.length, 1);
+  assert.match(r.erros[0], /evento 1 \("Festa X"\).*data_inicio/);
+  assert.match(r.erros[1], /fonte_url/);
+  assert.match(r.erros[2], /data_fim/);
+});
+test("eventos manuais: têm prioridade sobre o automático parecido no mesmo dia", () => {
+  const m = EV.carregarManuais({ eventos: [{ titulo: "Festival da Jabuticaba", data_inicio: "2026-11-19", fonte_url: "https://a.gov.br", cadastrado_em: "2026-11-11" }] }).eventos;
+  const autos = [
+    { titulo: "40º Festival da Jabuticaba de Sabará", data_inicio: "2026-11-19", fonte_url: "https://b.gov.br" },
+    { titulo: "Natal Luz", data_inicio: "2026-12-10", fonte_url: "https://c.gov.br" }
+  ];
+  const r = EV.juntarComManuais(m, autos);
+  assert.deepStrictEqual(r.map((e) => e.titulo), ["Festival da Jabuticaba", "Natal Luz"]);
+});
+test("handler: evento manual entra no prompt marcado como cadastrado pelo grupo", async () => {
+  chat._setEventosManuais({ eventos: [{ titulo: "Festival da Jabuticaba", data_inicio: "2099-11-19", data_fim: "2099-11-22", fonte_url: "https://sousabara.com.br/x", cadastrado_em: "2099-11-01" }] });
+  try {
+    const calls = mockFetch([gemOk("ok")]);
+    await handler(ev([u("Quando é o Festival da Jabuticaba?")]));
+    const sys = JSON.parse(calls.find((c) => c.url.includes(":generateContent")).opts.body).system_instruction.parts[0].text;
+    assert.match(sys, /Festival da Jabuticaba: de 19\/11\/2099 a 22\/11\/2099.*\[fonte: sousabara\.com\.br\]\(https:\/\/sousabara\.com\.br\/x\).*cadastrado pelo grupo em 01\/11\/2099/);
+  } finally {
+    chat._setEventosManuais({ eventos: [] });
   }
 });

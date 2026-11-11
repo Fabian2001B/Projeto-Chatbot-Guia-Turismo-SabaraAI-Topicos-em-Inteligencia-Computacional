@@ -52,3 +52,7 @@ Pipeline pronto (`kb/transporte/README.md`), mas SEM dados: os Termos do Sou Sab
   - Os modelos da Groq com busca na web não estão liberados para a chave.
   - O Sou Sabará proíbe robôs nos Termos de Uso.
   - Por isso a fonte é só o site da Prefeitura. Evento que a Prefeitura não publicar não aparece.
+- Eventos cadastrados à mão: `kb/eventos-manuais.json`, com instruções no `kb/README.md`.
+  - Os eventos desse arquivo têm prioridade sobre um evento automático parecido no mesmo dia.
+  - O `npm test` valida o arquivo.
+  - O primeiro evento cadastrado é o 40º Festival da Jabuticaba, de 19 a 22/11/2026.
