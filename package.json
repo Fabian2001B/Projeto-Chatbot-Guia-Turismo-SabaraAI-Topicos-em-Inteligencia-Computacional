@@ -7,7 +7,8 @@
     "test": "node --test tests/chat.test.js",
     "eval": "node scripts/eval.js",
     "eventos": "node scripts/buscar-eventos.js",
-    "avaliacoes": "node scripts/ver-avaliacoes.js"
+    "avaliacoes": "node scripts/ver-avaliacoes.js",
+    "uso": "node scripts/ver-uso.js"
   },
   "dependencies": {
     "@netlify/blobs": "^8.2.0",

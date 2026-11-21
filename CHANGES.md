@@ -93,3 +93,15 @@ Pipeline pronto (`kb/transporte/README.md`), mas SEM dados: os Termos do Sou Sab
   - Fica de fora: perguntas que dependem da conversa, transporte, "hoje/amanhã/agora" e eventos.
   - O cache vence em 7 dias e zera sozinho quando a base ou o prompt mudam.
   - `CACHE_RESPOSTAS=0` desliga.
+
+## Botão "Nova conversa", origem do link e registro de uso (nov/2026)
+- Botão dourado com texto "+ Nova conversa" ("+ Nova" no celular) no lugar do ícone de lápis. O cabeçalho foi ajustado para telas de 320 a 400 px.
+- Etiqueta de origem no link: `?origem=banca`, `?origem=teste`, `?origem=publico` etc.
+  - Fica salva no aparelho e vai junto com cada pergunta e cada avaliação.
+  - Sem etiqueta, a origem é "direto".
+- Registro anônimo de uso: cada pergunta grava, no Netlify Blobs (loja `uso`), dia, origem, resultado (ok, cache, limite, falha, bloqueado), modelo e tempo. O texto da pergunta não é gravado.
+- Avaliações guardam a origem. O resumo público ignora as de `?origem=teste`.
+- Scripts:
+  - `npm run uso` mostra o uso por dia e por origem (`-- --origem=banca`, `-- --dias=30`).
+  - `npm run avaliacoes` mostra as avaliações por origem (`-- --origem=banca`).
+  - O código comum fica em `scripts/lib-blobs.js`.

@@ -78,4 +78,11 @@ function originAllowed(event, allowed = process.env.ALLOWED_ORIGINS) {
   return allowed.split(",").map((s) => s.trim()).filter(Boolean).includes(origin);
 }
 
-module.exports = { parseBody, sanitizeContents, clientIp, rateLimit, originAllowed, _hits: hits };
+// Etiqueta de origem do link (?origem=banca, teste, publico...). Só letras
+// minúsculas, números e hífen; qualquer outra coisa vira "direto".
+function sanitizeOrigem(o) {
+  const s = typeof o === "string" ? o.trim().toLowerCase() : "";
+  return /^[a-z0-9-]{1,30}$/.test(s) ? s : "direto";
+}
+
+module.exports = { parseBody, sanitizeContents, clientIp, rateLimit, originAllowed, sanitizeOrigem, _hits: hits };

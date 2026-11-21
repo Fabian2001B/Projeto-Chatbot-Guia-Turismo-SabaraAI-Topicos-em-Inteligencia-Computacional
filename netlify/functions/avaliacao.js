@@ -38,7 +38,8 @@ exports.handler = async (event) => {
   if (event.httpMethod === "GET") {
     try {
       if (!resumoCache || Date.now() - resumoCache.em > 5 * 60 * 1000) {
-        resumoCache = { em: Date.now(), valor: resumir(await todas(abrirLoja(event))) };
+        // avaliações feitas pelo link de teste (?origem=teste) não entram no resumo público
+        resumoCache = { em: Date.now(), valor: resumir((await todas(abrirLoja(event))).filter((a) => a.origem !== "teste")) };
       }
       return json(200, resumoCache.valor);
     } catch (e) {

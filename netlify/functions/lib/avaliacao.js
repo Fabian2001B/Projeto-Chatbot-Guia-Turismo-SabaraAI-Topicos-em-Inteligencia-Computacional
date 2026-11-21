@@ -25,7 +25,8 @@ function validarAvaliacao(body) {
     ? body.comentario.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, MAX_COMENTARIO)
     : "";
   const perguntas = Number.isInteger(body.perguntas) && body.perguntas >= 0 ? Math.min(body.perguntas, 999) : null;
-  return { avaliacao: { em: new Date().toISOString(), notas, comentario: comentario || null, perguntas } };
+  const origem = /^[a-z0-9-]{1,30}$/.test(String(body.origem || "")) ? body.origem : "direto"; // etiqueta do link (?origem=)
+  return { avaliacao: { em: new Date().toISOString(), notas, comentario: comentario || null, perguntas, origem } };
 }
 
 // Médias e distribuição por critério (para a banca e para o grupo).

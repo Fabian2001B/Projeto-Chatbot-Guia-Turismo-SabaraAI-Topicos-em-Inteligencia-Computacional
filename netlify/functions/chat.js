@@ -12,7 +12,7 @@ let kbEmbeddings = {}, kbMeta = null, EMBED_MODEL = "gemini-embedding-001";
 try { kbEmbeddings = require("./kb-embeddings.json"); } catch {}
 try { kbMeta = require("./kb-embeddings-meta.json"); EMBED_MODEL = kbMeta.__model || EMBED_MODEL; } catch {}
 
-const { parseBody, sanitizeContents, clientIp, rateLimit, originAllowed } = require("./lib/guard");
+const { parseBody, sanitizeContents, clientIp, rateLimit, originAllowed, sanitizeOrigem } = require("./lib/guard");
 const { createRetriever, buildRetrievalQuery } = require("./lib/retrieval");
 const { buildTransportContext, nowInSaoPaulo } = require("./lib/transport");
 const { buildSystemPrompt } = require("./lib/persona");
@@ -83,7 +83,7 @@ const json = (statusCode, body, extra = {}) => ({
   body: JSON.stringify(body)
 });
 
-exports.handler = async (event) => {
+async function responder(event) {
   if (event.httpMethod !== "POST") return json(405, { error: "Método não permitido." });
   if (!originAllowed(event)) return json(403, { error: "Origem não permitida." });
 
@@ -130,7 +130,7 @@ exports.handler = async (event) => {
       if (hit) {
         const res = { text: hit.texto, sources: hit.fontes || [], provider: "cache" };
         if (debug) res._debug = { model: "cache", cache: { tipo: hit.tipo, similaridade: hit.similaridade, pergunta: hit.pergunta }, ...debugBase() };
-        return json(200, res);
+        return json(200, res, { "x-guia-modelo": "cache" });
       }
     } catch (e) { avisoCache("leitura", e); }
   }
@@ -147,10 +147,27 @@ exports.handler = async (event) => {
       try { await comLimite(cacheRespostas.guardar(question, vetorPergunta, { texto: out.text, fontes: out.sources }), 1500); }
       catch (e) { avisoCache("gravação", e); }
     }
-    return json(200, res);
+    return json(200, res, { "x-guia-modelo": out.model });
   } catch (err) {
     if (err.kind === "busy") return json(503, { error: "O guia atingiu o limite gratuito de uso por agora. Tente novamente em alguns minutos." });
     console.error("[chat] falha:", err.message);
     return json(502, { error: "Não consegui consultar o modelo agora. Tente novamente." });
   }
+}
+
+// registra o uso (anônimo) de cada pergunta; falha no registro nunca afeta a resposta
+const { registroDeUso, chaveDeUso } = require("./lib/uso");
+let abrirLojaUso = () => require("@netlify/blobs").getStore("uso");
+exports._setLojaUso = (fn) => { abrirLojaUso = fn || (() => require("@netlify/blobs").getStore("uso")); };
+exports.handler = async (event) => {
+  const t0 = Date.now();
+  const r = await responder(event);
+  try {
+    let origem = "direto", provedor = null;
+    try { origem = sanitizeOrigem(JSON.parse(event.body || "{}").origem); } catch {}
+    try { provedor = JSON.parse(r.body).provider || null; } catch {}
+    const reg = registroDeUso({ statusCode: r.statusCode, provedor, modelo: (r.headers || {})["x-guia-modelo"], origem, ms: Date.now() - t0 });
+    if (reg) await comLimite(abrirLojaUso().setJSON(chaveDeUso(reg), reg), 800);
+  } catch (e) { avisoCache("uso", e); }
+  return r;
 };

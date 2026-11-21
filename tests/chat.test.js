@@ -22,6 +22,7 @@ chat._setLeitorEventos(async () => ({ eventos: [] })); // sem Netlify Blobs nos 
 chat._setEventosManuais({ eventos: [] }); // testes não dependem do arquivo real (exceto o teste dele)
 const semBlobs = () => { throw new Error("The environment has not been configured to use Netlify Blobs"); };
 chat._setLojaCache(semBlobs); // cache desligado nos testes antigos (eles repetem perguntas)
+chat._setLojaUso(semBlobs);
 
 const u = (t) => ({ role: "user", parts: [{ text: t }] });
 const m = (t) => ({ role: "model", parts: [{ text: t }] });
@@ -431,4 +432,45 @@ test("handler: pergunta que depende da conversa não usa nem grava cache", async
     assert.strictEqual(r.provider, "gemini");
     assert.strictEqual(loja.m.size, 0);
   } finally { chat._setLojaCache(semBlobs); }
+});
+
+// ---------- origem do link e registro de uso ----------
+const USO = require("../netlify/functions/lib/uso");
+const { sanitizeOrigem } = require("../netlify/functions/lib/guard");
+test("origem: só aceita etiquetas simples", () => {
+  assert.strictEqual(sanitizeOrigem("banca"), "banca");
+  assert.strictEqual(sanitizeOrigem(" Teste "), "teste");
+  assert.strictEqual(sanitizeOrigem("<script>"), "direto");
+  assert.strictEqual(sanitizeOrigem("x".repeat(40)), "direto");
+  assert.strictEqual(sanitizeOrigem(undefined), "direto");
+});
+test("uso: cada resposta vira um registro sem o texto da pergunta", async () => {
+  const lojaUso = lojaMemoria();
+  chat._setLojaUso(() => lojaUso);
+  try {
+    mockFetch([gemOk("Resposta.")]);
+    await handler({ ...ev([u("Pergunta secreta sobre o Museu do Ouro")]), body: JSON.stringify({ contents: [u("Pergunta secreta sobre o Museu do Ouro")], origem: "banca" }) });
+    mockFetch([{ status: 429, body: "{}" }, { status: 429, body: "{}" }, { status: 429, body: "{}" }, { status: 429, body: "{}" }, { status: 429, body: "{}" }]);
+    await handler(ev([u("Igreja do Carmo")]));
+    const regs = [...lojaUso.m.values()].map((v) => JSON.parse(v));
+    assert.strictEqual(regs.length, 2);
+    assert.deepStrictEqual(regs.map((r) => [r.origem, r.resultado]), [["banca", "ok"], ["direto", "limite"]]);
+    assert.strictEqual(regs[0].modelo, "gemini-3.1-flash-lite");
+    assert.ok(![...lojaUso.m.values()].some((v) => v.includes("secreta")), "não pode guardar a pergunta");
+    const resumo = USO.resumirUso(regs);
+    assert.strictEqual(Object.values(resumo)[0].banca.ok, 1);
+  } finally { chat._setLojaUso(semBlobs); }
+});
+test("avaliação: guarda a origem e o resumo público ignora o link de teste", async () => {
+  const loja = lojaMemoria();
+  avFn._setLoja(() => loja);
+  try {
+    await avFn.handler(avEv({ notas: { respostas: 1 }, origem: "teste" }));
+    await avFn.handler(avEv({ notas: { respostas: 5 }, origem: "banca" }));
+    const salvas = [...loja.m.values()].map((v) => JSON.parse(v));
+    assert.deepStrictEqual(salvas.map((a) => a.origem).sort(), ["banca", "teste"]);
+    const g = JSON.parse((await avFn.handler(avEv(null, "GET"))).body);
+    assert.strictEqual(g.total, 1);
+    assert.strictEqual(g.criterios.respostas.media, 5);
+  } finally { avFn._setLoja(null); }
 });
