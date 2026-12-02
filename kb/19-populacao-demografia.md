@@ -25,8 +25,9 @@ Século XX e Expansão Metropolitana
 1991: ~89.000 habitantes
 2000: ~115.000 habitantes
 2010: ~126.269 habitantes (Censo IBGE)
-2022: ~139.000 habitantes (estimativa IBGE)
-2024: ~140.000-145.000 habitantes (estimativa)
+2022: 129.380 habitantes (Censo IBGE)
+2025: 134.576 habitantes (estimativa IBGE)
+2026: 134.850 habitantes (estimativa IBGE)
 
 Fatores do Crescimento Recente
 Urbanização:

@@ -1,5 +1,5 @@
 {
-  "_como_usar": "Eventos cadastrados à mão pelo grupo (complementam a busca automática no site da Prefeitura). Um objeto por evento. Obrigatórios: titulo, data_inicio (AAAA-MM-DD), fonte_url (link da página oficial ou notícia onde a data aparece) e cadastrado_em (AAAA-MM-DD, dia em que você conferiu). Opcionais: data_fim, local, descricao (até 240 caracteres). Eventos que já passaram somem sozinhos do guia; pode apagá-los daqui quando quiser. Depois de editar: rode npm test (confere o arquivo) e faça commit; o Netlify publica sozinho.",
+  "_como_usar": "Eventos cadastrados à mão pelo grupo (complementam a busca automática no site da Prefeitura). Um objeto por evento. Obrigatórios: titulo, data_inicio (AAAA-MM-DD), fonte_url (link da página oficial ou notícia onde a data aparece) e cadastrado_em (AAAA-MM-DD, dia em que você conferiu). Opcionais: data_fim, local, descricao (até 240 caracteres). Eventos que já passaram continuam valendo como histórico por cerca de 1 ano (o guia usa para responder \"quando foi a última edição?\"); depois disso são ignorados e podem ser apagados daqui. Depois de editar: rode npm test (confere o arquivo) e faça commit; o Netlify publica sozinho.",
   "eventos": [
     {
       "titulo": "40º Festival da Jabuticaba de Sabará",

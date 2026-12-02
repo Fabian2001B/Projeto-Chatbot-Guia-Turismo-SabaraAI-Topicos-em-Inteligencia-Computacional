@@ -35,7 +35,7 @@ Além da importância arquitetônica, o patrimônio de Sabará possui valor hist
   
 # 2.2 Tombamento Histórico  
   
-O Centro Histórico de Sabará possui diversos bens tombados em âmbito federal.  
+**Tombado desde 1938.** O patrimônio de Sabará é tombado em âmbito federal pelo IPHAN desde junho de 1938, quando foram tombadas as igrejas de Nossa Senhora do Ó, de Nossa Senhora do Carmo, a Matriz de Nossa Senhora da Conceição, a do Rosário e a de São Francisco de Assis, entre outros bens. Depois vieram outros tombamentos, como o do Teatro Municipal, em 1963.  
   
 O tombamento garante proteção legal aos imóveis considerados de relevante interesse histórico e cultural.  
   

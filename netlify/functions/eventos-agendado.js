@@ -1,4 +1,4 @@
-// Função agendada (ver netlify.toml): uma vez por dia procura eventos
+// Função agendada (ver netlify.toml): toda segunda e sexta procura eventos
 // oficiais de Sabará na internet, confere cada um na página da fonte e
 // atualiza a base temporária que o chat consulta. Eventos que já passaram
 // saem sozinhos. Detalhes da conferência em lib/eventos.js.

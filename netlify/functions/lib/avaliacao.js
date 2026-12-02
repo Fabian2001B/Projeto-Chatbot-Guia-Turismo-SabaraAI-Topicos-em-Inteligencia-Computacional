@@ -8,6 +8,7 @@ const CRITERIOS = {
   visual: "Visual e acessibilidade"
 };
 const MAX_COMENTARIO = 500;
+const ID_CONVERSA = /^[a-z0-9-]{8,40}$/;
 
 // Devolve { avaliacao } pronta para gravar, ou { erro }.
 // Não guardamos IP nem nada que identifique a pessoa.
@@ -26,7 +27,10 @@ function validarAvaliacao(body) {
     : "";
   const perguntas = Number.isInteger(body.perguntas) && body.perguntas >= 0 ? Math.min(body.perguntas, 999) : null;
   const origem = /^[a-z0-9-]{1,30}$/.test(String(body.origem || "")) ? body.origem : "direto"; // etiqueta do link (?origem=)
-  return { avaliacao: { em: new Date().toISOString(), notas, comentario: comentario || null, perguntas, origem } };
+  // id aleatório da conversa, gerado no navegador: só serve para aceitar uma
+  // avaliação por conversa (não identifica a pessoa)
+  const conversa = ID_CONVERSA.test(String(body.conversa || "")) ? body.conversa : null;
+  return { avaliacao: { em: new Date().toISOString(), notas, comentario: comentario || null, perguntas, origem, conversa } };
 }
 
 // Médias e distribuição por critério (para a banca e para o grupo).
@@ -45,4 +49,4 @@ function resumir(lista) {
   return out;
 }
 
-module.exports = { CRITERIOS, MAX_COMENTARIO, validarAvaliacao, resumir };
+module.exports = { CRITERIOS, MAX_COMENTARIO, ID_CONVERSA, validarAvaliacao, resumir };

@@ -42,7 +42,7 @@ Pipeline pronto (`kb/transporte/README.md`), mas SEM dados: os Termos do Sou Sab
 - Evolução: 27/37 (original) → 30/37 (sem "Referências") → 31/37 (busca normalizada) → 34/38 (KB corrigida e gabarito revisado). As falhas restantes são omissões do modelo (fato estava no contexto, mas ficou fora da resposta de até 4 frases).
 
 ## Eventos oficiais automáticos (nov/2026)
-- `netlify/functions/eventos-agendado.js`: função agendada, todo dia às 8h (Brasília), definida no `netlify.toml`.
+- `netlify/functions/eventos-agendado.js`: função agendada, toda segunda e sexta às 8h (Brasília), definida no `netlify.toml` (antes era todo dia; evento não muda com essa frequência).
 - Ela lê as notícias do site da Prefeitura (turismo, cultura, geral), abre as matérias que falam de evento e o Gemini (sem busca) extrai os eventos com data.
 - Cada evento é conferido na matéria baixada: domínio confiável, nome e data escritos lá. O que não confere é descartado.
 - Os aprovados vão para uma base temporária no Netlify Blobs (`eventos-sabara`), que descarta eventos passados. O chat usa esses eventos com prioridade e cita a fonte.
@@ -105,3 +105,16 @@ Pipeline pronto (`kb/transporte/README.md`), mas SEM dados: os Termos do Sou Sab
   - `npm run uso` mostra o uso por dia e por origem (`-- --origem=banca`, `-- --dias=30`).
   - `npm run avaliacoes` mostra as avaliações por origem (`-- --origem=banca`).
   - O código comum fica em `scripts/lib-blobs.js`.
+
+## Histórico de eventos, uma avaliação por conversa e base conferida (29/11/2026)
+- Eventos que já aconteceram não somem mais: ficam como histórico por cerca de 1 ano (`HISTORICO_DIAS` em `lib/eventos.js`) e vão para o modelo num bloco separado, `<eventos_passados>`. O guia responde "quando foi o último Festival da Jabuticaba?" com 19 a 22/11/2026, citando a Prefeitura, sem ninguém atualizar a base todo ano. O ano fixo "39ª edição em 2025" saiu do `kb/32`.
+- Avaliação: uma por conversa. Cada conversa tem um id aleatório no navegador. Depois de avaliar, os botões viram "Obrigado por avaliar!" até a pessoa clicar em "Nova conversa". O servidor também recusa, com 409, uma segunda avaliação com o mesmo id. Não há bloqueio por IP além do limite que já existia, porque a banca e a turma usam o mesmo Wi-Fi.
+- Base corrigida com as fontes oficiais (ver `VERIFICACAO-FONTES.md`):
+  - "Fidelíssima" marcado como não confirmado (o título de 1823 é de Itu-SP).
+  - População: 2022 = 129.380 (Censo) e estimativa de 2026 = 134.850. Área: 302,453 km².
+  - Fundação: 1674 em destaque, no lugar de "1838" ou "por volta de 1700".
+  - Tombamento federal em junho de 1938.
+  - Teatro: inaugurado em 1819 e tombado em 1963.
+  - Rosário: 1768, com a nota de que o IPHAN registra 1767. Kaquende: 1757, com a nota de que o IPHAN cita 1750.
+- Prompt: a resposta cita o ano exato que está na base, sem arredondar.
+- Eval com 41 perguntas (2 novas sobre o último festival): 39/41 (95%), busca 100%. Testes: 46.

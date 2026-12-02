@@ -9,16 +9,18 @@
 
 # 1. INTRODUÇÃO E VISÃO GERAL
 ## 1.1 Apresentação
-Sabará é uma cidade histórica brasileira localizada na região metropolitana de Belo Horizonte, Minas Gerais. Fundada no início do século XVIII durante o Ciclo do Ouro, a cidade é considerada uma das mais importantes do período colonial brasileiro e um dos maiores patrimônios históricos e culturais do país.
+Sabará é uma cidade histórica brasileira localizada na região metropolitana de Belo Horizonte, Minas Gerais. Nascida de um arraial de bandeirantes do fim do século XVII (data mais citada: 1674) e elevada a vila em 17 de julho de 1711, durante o Ciclo do Ouro, a cidade é considerada uma das mais importantes do período colonial brasileiro e um dos maiores patrimônios históricos e culturais do país.
 
 Dados Básicos:
 Nome Oficial: Sabará
 Estado: Minas Gerais
 Região: Metropolitana de Belo Horizonte
-Fundação: 17 de julho de 1838 (emancipação política)
+Fundação (origem do arraial): 1674 (entre 1672 e 1678), com a bandeira de Fernão Dias e Borba Gato
+Elevação a vila: 17 de julho de 1711 (data do aniversário da cidade)
+Elevação a cidade: 1838 (Lei Provincial nº 93)
 Gentílico: Sabarense
 Área: 302,453 km² (IBGE)
-População: 129.380 habitantes no Censo 2022 (IBGE); estimativa de 134.576 em 2025
+População: 129.380 habitantes no Censo 2022 (IBGE); estimativa do IBGE de 134.850 em 2026
 Densidade demográfica: 427,77 hab/km² (Censo 2022)
 CEP: 34500-000
 Código IBGE: 3156700
@@ -49,13 +51,13 @@ A história de Sabará começa efetivamente com as expedições bandeirantes no 
 Fernão Dias Paes Leme (1674): Conhecido como "Caçador de Esmeraldas", atravessou a região
 Borba Gato (1674-1682): Genro de Fernão Dias, explorou intensamente a área
 Antônio Rodrigues Arzão (1693): Descobriu ouro no Rio das Velhas
-Borba Gato (por volta de 1700): fixou o Arraial da Roça Grande, origem de Sabará. A data mais citada para a chegada dos bandeirantes e a origem do povoado é 1674 (entre 1672 e 1678)
+Fundação de Sabará: a data mais citada para a origem do povoado é 1674 (entre 1672 e 1678), com a chegada da bandeira de Fernão Dias e de seu genro Borba Gato; por volta de 1700 Borba Gato consolidou o Arraial da Roça Grande, núcleo da futura vila
 O Descobrimento do Ouro (1693-1700)
 Em 1693, o bandeirante Antônio Rodrigues Arzão descobriu ouro nas margens do Rio das Velhas, dando início à corrida do ouro na região. A notícia espalhou-se rapidamente, atraindo milhares de aventureiros, comerciantes e escravizados para a área.
 
 ## 2.2 O Arraial de Sabará e a Formação da Vila (1700-1720)
 Arraial da Roça Grande (1700-1711)
-Manuel de Borba Gato, superintendente das minas do Rio das Velhas, fundou o Arraial da Roça Grande por volta de 1700, consolidando o povoamento iniciado com a bandeira de 1674. O arraial cresceu rapidamente devido à:
+O povoamento de Sabará começou com a bandeira de 1674 (data mais citada como fundação). Por volta de 1700, Manuel de Borba Gato, superintendente das minas do Rio das Velhas, consolidou o Arraial da Roça Grande. O arraial cresceu rapidamente devido à:
 
 Riqueza aurífera excepcional
 Localização estratégica às margens do Rio das Velhas

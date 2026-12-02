@@ -16,7 +16,7 @@ Manuel de Borba Gato (1700):
 
 Genro de Fernão Dias Paes
 Explorador experiente
-Fundou o Arraial da Roça Grande
+Consolidou o Arraial da Roça Grande (o povoado vem da bandeira de 1674)
 Organizou a exploração sistemática
 As Primeiras Lavras
 Tipos de Mineração:

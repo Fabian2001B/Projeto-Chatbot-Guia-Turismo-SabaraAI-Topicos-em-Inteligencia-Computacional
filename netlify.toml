@@ -7,7 +7,8 @@
 [functions]
   node_bundler = "esbuild"
 
-# Busca diária de eventos oficiais de Sabará (função agendada, ver
-# netlify/functions/eventos-agendado.js). 11:00 UTC = 8h em Brasília.
+# Busca de eventos oficiais de Sabará duas vezes por semana (função agendada, ver
+# netlify/functions/eventos-agendado.js). Segunda e sexta, 11:00 UTC = 8h em Brasília.
+# Eventos não mudam todo dia; a sexta pega o que for anunciado para o fim de semana.
 [functions."eventos-agendado"]
-  schedule = "0 11 * * *"
+  schedule = "0 11 * * 1,5"

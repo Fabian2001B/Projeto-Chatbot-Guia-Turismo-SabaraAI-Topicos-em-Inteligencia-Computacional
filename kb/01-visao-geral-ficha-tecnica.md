@@ -24,8 +24,8 @@
 > removido.
 >
 > ⚠️ Divergências numéricas entre fontes que o grupo deve reconciliar antes da
-> entrega final: população (~130 mil na Parte A vs. ~140 mil na Parte C), área
-> territorial (~302 km² na Parte A vs. 304,919 km² na Parte C), e a data de
+> entrega final: população (resolvido: 129.380 no Censo 2022 e 134.850 na estimativa IBGE de 2026), área
+> territorial (resolvido: 302,453 km² segundo o IBGE), e a data de
 > "fundação" (a Parte C chama 17/07/1838 de fundação na ficha básica, mas isso
 > é a data de elevação a cidade — a própria Parte C, mais adiante, e as
 > Partes A/B concordam que o arraial original é de ~1674-1700). Confirmar os
@@ -96,15 +96,15 @@
 ## 1. FICHA RÁPIDA  
   
 - **Nome oficial histórico:** Vila Real de Nossa Senhora da Conceição do Sabarabuçu (depois "do Sabará")  
-- **Apelidos/títulos:** "Mãe da Capital do Estado" (primeiro povoado colonial de Minas Gerais), "Fidelíssima" (título dado por D. Pedro I em 1823), "Terra da Jabuticaba"  
+- **Apelidos/títulos:** "Mãe da Capital do Estado" (primeiro povoado colonial de Minas Gerais), "Terra da Jabuticaba" (o apelido "Fidelíssima", às vezes atribuído a Sabará, não foi confirmado em fonte oficial — o título "Fidelíssima" dado por D. Pedro I em 1823 que aparece em documentos oficiais é o da cidade de Itu, em São Paulo)  
 - **Estado:** Minas Gerais  
 - **Região:** Região Metropolitana de Belo Horizonte (RMBH)  
 - **Distância da capital:** cerca de 20 km pela estrada (de 18 a 25 km, conforme a rota; cerca de 14 km em linha reta) de Belo Horizonte  
 - **Fundação (arraial):** entre 1672 e 1674 (data mais aceita: 1674), por bandeirantes ligados a Fernão Dias Paes e seu genro Borba Gato  
 - **Elevação a Vila:** 17 de julho de 1711 — **esta é a data-base do aniversário oficial da cidade**  
 - **Elevação a Cidade:** 1838  
-- **Área territorial:** aprox. 302 km²  
-- **População:** 129.380 habitantes no Censo 2022 (IBGE); estimativa do IBGE para 2025: 134.576 habitantes. No Censo 2010 eram cerca de 126 mil.  
+- **Área territorial:** 302,453 km² (IBGE)  
+- **População:** 129.380 habitantes no Censo 2022 (IBGE); estimativas do IBGE: 134.576 em 2025 e 134.850 em 2026. No Censo 2010 eram cerca de 126 mil.  
 - **Distritos:** Ravena, Carvalho de Brito e Mestre Caetano (além da sede e diversos bairros históricos como Centro Histórico, Pompéu, Arraial Velho, Roça Grande, Terra Santa, Siderúrgica, Nações Unidas)  
 - **Rios principais:** Rio Sabará (ou Sabará-Caeté) e Rio das Velhas  
 - **Prefeito atual (mandato 2025–2028):** **Sargento Rodolfo** (Rodolfo Tadeu da Silva, Republicanos), conforme o IBGE Cidades  
@@ -124,14 +124,13 @@ O nome "Sabará" tem origem tupi controversa: uma hipótese liga à contração 
 - No auge do Ciclo do Ouro (séc. XVIII), Sabará foi o **maior centro de ourivesaria do Brasil** e um dos polos comerciais mais importantes de Minas, abrigando a Casa de Fundição (hoje Museu do Ouro), onde se cobrava o "quinto" (imposto sobre o ouro extraído) para a Coroa Portuguesa.  
 - A mineração empregou milhares de pessoas escravizadas — um capítulo central e doloroso da história da cidade.  
 - **1822:** Sabará contribuiu com dinheiro e voluntários para a Independência do Brasil.  
-- **1823 (24 de fevereiro):** D. Pedro I concede à cidade o título de **"Fidelíssima"**.  
 - **1838:** elevação à categoria de **cidade**.  
   
 ### 2.2 Declínio do ouro e reinvenção  
 Com o fim do ciclo aurífero intenso, a cidade se voltou à agricultura, pecuária e comércio, mantendo atividade relevante até boa parte do século XIX (o garimpo de ouro, em menor escala, persiste até hoje no município).  
   
 - **1921:** instalação da **Companhia Siderúrgica Belgo-Mineira**, transformando Sabará em polo industrial e trazendo modernização — mas sem destruir o patrimônio colonial, que foi preservado.  
-- **1938/1945:** primeiros tombamentos do patrimônio cultural de Sabará pelo IPHAN.  
+- **1938 (junho):** primeiros tombamentos federais do patrimônio de Sabará pelo IPHAN — as igrejas de Nossa Senhora do Ó, do Carmo, Matriz de Nossa Senhora da Conceição, do Rosário e de São Francisco de Assis, entre outros bens. Outros vieram depois, como o Teatro Municipal (1963).  
 - A cidade é dividida historicamente em **Cidade Velha** (onde estão as igrejas de Nossa Senhora do Ó e Nossa Senhora da Conceição) e **Cidade Nova** (centro histórico e parte baixa, rumo ao rio).  
   
 ### 2.3 Sabará hoje  
@@ -165,7 +164,7 @@ Hoje Sabará é um dos principais destinos de turismo histórico e cultural de M
   
 Sabará é rica em contos populares que fazem parte da identidade sabarense. Ao responder sobre isso, o chatbot pode adotar um tom leve e "causo de mineiro", deixando claro que são tradições orais, não fatos:  
   
-- **Chafariz do Kaquende (1757):** um dos pontos mais fotografados da cidade. Diz a lenda que o chafariz é habitado por um fantasma que, em noites de lua cheia às sextas-feiras, assume a forma de um belo rapaz que sai à procura de amor — encantando moças da região. Também se conta que **quem bebe da água do Kaquende sempre retorna a Sabará** (crença repetida também sobre outros chafarizes da cidade, como uma "bênção" para atrair visitantes de volta). Alguns moradores preferem não beber da água que sai da gárgula à esquerda do bebedouro, por superstição.  
+- **Chafariz do Kaquende (1757, segundo a Prefeitura; um texto do IPHAN cita 1750):** um dos pontos mais fotografados da cidade. Diz a lenda que o chafariz é habitado por um fantasma que, em noites de lua cheia às sextas-feiras, assume a forma de um belo rapaz que sai à procura de amor — encantando moças da região. Também se conta que **quem bebe da água do Kaquende sempre retorna a Sabará** (crença repetida também sobre outros chafarizes da cidade, como uma "bênção" para atrair visitantes de volta). Alguns moradores preferem não beber da água que sai da gárgula à esquerda do bebedouro, por superstição.  
 - **Palma Barroca e Renda Turca de Bicos:** não são bem lendas, mas tradições artesanais imateriais registradas como patrimônio cultural — a Palma Barroca (arranjos florais em chapas metálicas banhadas a ouro, herança portuguesa registrada em 2012) e a Renda Turca de Bicos (técnica de ornamentos com agulha e tecido, registrada em 2002), ambas ligadas ao imaginário popular e à religiosidade da cidade.  
 - **Aleijadinho e o mito do gênio sofredor:** boa parte do que se conta sobre a vida de Antônio Francisco Lisboa (Aleijadinho) mistura documentação histórica com lenda popular — sua genialidade, a doença degenerativa que o teria atingido, e a superação através da arte compõem um verdadeiro mito fundador da identidade artística mineira.  
   
@@ -191,7 +190,7 @@ Maior escultor, entalhador e arquiteto do Brasil Colonial, filho de um arquiteto
 - **Igreja de Nossa Senhora do Carmo** — obra-prima com Aleijadinho, construção iniciada em 1763.  
 - **Capela de Nossa Senhora do Ó** — pequena, intimista, com talha rococó de influência oriental.  
 - **Matriz de Nossa Senhora da Conceição** — rara por reunir três fases do barroco mineiro numa só construção; uma das mais antigas igrejas de MG (obras remontam a cerca de 1710).  
-- **Igreja de Nossa Senhora do Rosário** — capela original de 1713; a "igreja de pedras" ao redor foi iniciada em 1768 por mãos escravizadas e permanece inacabada/em ruínas até hoje, já que a obra foi abandonada após a Abolição em 1888 — um marco histórico de forte carga simbólica.  
+- **Igreja de Nossa Senhora do Rosário** — capela original de 1713; a "igreja de pedras" ao redor foi iniciada em 1768 (o IPHAN registra 1767) por mãos escravizadas e permanece inacabada/em ruínas até hoje, já que a obra foi abandonada após a Abolição em 1888 — um marco histórico de forte carga simbólica.  
 - **Igreja de São Francisco de Assis** — no centro histórico.  
 - **Igreja de Nossa Senhora das Mercês** — erguida pela Irmandade de Nossa Senhora das Mercês, agremiação de homens negros, no séc. XVIII.  
 - **Capela de Santo Antônio (Pompéu)** — restaurada recentemente (quase 300 anos), reaberta à comunidade.  
@@ -321,7 +320,7 @@ A cozinha sabarense é a cozinha mineira tradicional, com destaque para dois ing
 | Séc. XIX | Declínio do ouro; virada para agricultura/pecuária; participação na Independência (1822); elevação a cidade (1838) |  
 | 1921 em diante | Chegada da siderurgia (Belgo-Mineira); modernização urbana sem perder o patrimônio colonial |  
 | Déc. 1930 | Novas ruas, avenidas, energia elétrica e saneamento — sem descaracterizar o centro histórico |  
-| 1938/1945 | Primeiros tombamentos federais do patrimônio |  
+| 1938 | Primeiros tombamentos federais do patrimônio pelo IPHAN (junho de 1938) |  
 | Hoje | Cidade histórico-turística da RMBH, com economia mista (turismo, indústria, comércio, serviços, mineração residual), forte identidade cultural (jabuticaba, festivais, barroco, Aleijadinho) e crescimento urbano puxado pela proximidade com Belo Horizonte |  
   
 ---  

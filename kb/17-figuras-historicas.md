@@ -8,7 +8,7 @@ Genro de Fernão Dias Paes Leme
 Bandeirante e explorador
 Papel em Sabará:
 
-Fundador: Estabeleceu o Arraial da Roça Grande (~1700)
+Fundador: chegou com a bandeira de 1674 (data mais citada da fundação de Sabará) e consolidou o Arraial da Roça Grande por volta de 1700
 Descobridor de ouro: Na região do Rio das Velhas
 Administrador: Primeiro Guarda-Mor das Minas
 Organizador: Estruturou a exploração aurífera

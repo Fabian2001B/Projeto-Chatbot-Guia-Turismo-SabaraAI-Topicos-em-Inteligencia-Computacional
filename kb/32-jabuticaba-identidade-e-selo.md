@@ -33,8 +33,9 @@ de idade e costuma viver décadas.
 
 ## Festival da Jabuticaba
 
-Realizado desde os anos 1980 (a 39ª edição foi em novembro de 2025), acontece
-em novembro, dentro da safra da fruta (outubro a dezembro). O Festival da Jabuticaba movimenta o Centro
+Realizado desde os anos 1980, acontece todo ano em novembro, dentro da safra
+da fruta (outubro a dezembro). As datas exatas de cada edição são anunciadas
+pela Prefeitura e aparecem nos eventos oficiais do guia. O Festival da Jabuticaba movimenta o Centro
 Histórico com barracas de produtores, pratos e bebidas à base da fruta
 (licor, cachaça, vinho, geleia, sorvete, bolo, molhos) e é um dos eventos
 gastronômicos mais tradicionais do calendário da Região Metropolitana de

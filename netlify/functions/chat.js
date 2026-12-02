@@ -18,7 +18,7 @@ const { buildTransportContext, nowInSaoPaulo } = require("./lib/transport");
 const { buildSystemPrompt } = require("./lib/persona");
 const { generate } = require("./lib/llm");
 const { lerEventos } = require("./lib/eventos-store");
-const { vigentes, formatarParaPrompt, carregarManuais, juntarComManuais } = require("./lib/eventos");
+const { vigentes, passados, formatarParaPrompt, carregarManuais, juntarComManuais } = require("./lib/eventos");
 const { criarCache, podeUsarCache } = require("./lib/cache-respostas");
 const crypto = require("crypto");
 
@@ -114,14 +114,17 @@ async function responder(event) {
   });
   const transport = buildTransportContext(question, previous, now);
   const hojeISO = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // America/Sao_Paulo
-  const listaEventos = vigentes(juntarComManuais(manuais.eventos, ((await eventosP) || {}).eventos), hojeISO);
+  const todosEventos = juntarComManuais(manuais.eventos, ((await eventosP) || {}).eventos);
+  const listaEventos = vigentes(todosEventos, hojeISO);
+  const listaPassados = passados(todosEventos, hojeISO);
   const eventos = listaEventos.length ? formatarParaPrompt(listaEventos) : "";
+  const eventosPassados = listaPassados.length ? formatarParaPrompt(listaPassados) : "";
 
   const debug = process.env.DEBUG_RETRIEVAL === "1";
   const debugBase = () => ({ chunks: chunks.map((c) => ({ id: c.id, titulo: c.titulo, score: +c.score.toFixed(3) })), transport: transport && { mode: transport.mode, matched: transport.matched } });
 
   // pergunta repetida: responde do cache, sem gastar cota de IA
-  const usarCache = process.env.CACHE_RESPOSTAS !== "0" && podeUsarCache({ pergunta: question, temHistorico: userTurns.length > 1, transporte: !!transport, temEventos: listaEventos.length > 0 });
+  const usarCache = process.env.CACHE_RESPOSTAS !== "0" && podeUsarCache({ pergunta: question, temHistorico: userTurns.length > 1, transporte: !!transport, temEventos: listaEventos.length + listaPassados.length > 0 });
   const vetorPergunta = qCache.get(buildRetrievalQuery(question, previous)) || null;
   if (usarCache) {
     try {
@@ -135,7 +138,7 @@ async function responder(event) {
     } catch (e) { avisoCache("leitura", e); }
   }
 
-  const base = { nowLabel: now.label, transport: transport && transport.text, googleSearch, eventos };
+  const base = { nowLabel: now.label, transport: transport && transport.text, googleSearch, eventos, eventosPassados };
   const system = buildSystemPrompt({ ...base, chunks });
   const groqSystem = buildSystemPrompt({ ...base, chunks: chunks.slice(0, 4) }); // free tier do Groq tem limite baixo de tokens
 

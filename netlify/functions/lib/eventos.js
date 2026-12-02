@@ -6,8 +6,8 @@
 //  2. NÃO confiamos nessa resposta: o servidor confere na matéria baixada
 //     se o domínio é
 //     confiável e se o nome e a data do evento estão escritos lá;
-//  3. só o que passa na conferência vai para a base temporária, que descarta
-//     sozinha os eventos que já passaram.
+//  3. só o que passa na conferência vai para a base temporária; o que já
+//     aconteceu fica lá como histórico por ~1 ano (HISTORICO_DIAS).
 // As funções daqui são puras (sem rede) sempre que possível, para testar.
 
 // Domínios aceitos como fonte. Prefeitura e governo primeiro; depois veículos
@@ -109,20 +109,39 @@ const prioridade = (url) => { const i = DOMINIOS.findIndex((d) => { try { const 
 
 const chave = (e) => `${norm(e.titulo).replace(/[^a-z0-9]+/g, " ").trim()}|${e.data_inicio}`;
 
+// Eventos que já aconteceram ficam guardados como histórico por este tempo,
+// para o guia responder "quando foi a última edição?" sem ninguém atualizar
+// a base todo ano.
+const HISTORICO_DIAS = 400;
+const terminou = (e, hojeISO) => (e.data_fim || e.data_inicio) < hojeISO;
+
 // Junta a lista nova com a guardada: mantém eventos ainda vigentes que a
-// busca de hoje não trouxe (a busca varia de um dia para o outro) e descarta
-// os que já passaram.
+// busca de hoje não trouxe (a busca varia de um dia para o outro) e guarda
+// os que já passaram como histórico (até HISTORICO_DIAS, no máximo 20).
 function mesclar(antigos, novos, hojeISO) {
   const mapa = new Map();
+  const limite = somaDias(hojeISO, -HISTORICO_DIAS);
   for (const e of [...(antigos || []), ...(novos || [])]) {
-    if ((e.data_fim || e.data_inicio) < hojeISO) continue;
+    if ((e.data_fim || e.data_inicio) < limite) continue;
     mapa.set(chave(e), e);
   }
-  return [...mapa.values()].sort((a, b) => a.data_inicio.localeCompare(b.data_inicio)).slice(0, 30);
+  const todos = [...mapa.values()].sort((a, b) => a.data_inicio.localeCompare(b.data_inicio));
+  const futuros = todos.filter((e) => !terminou(e, hojeISO)).slice(0, 30);
+  const antigosOk = todos.filter((e) => terminou(e, hojeISO)).slice(-20);
+  return [...antigosOk, ...futuros];
 }
 
 function vigentes(lista, hojeISO, max = 12) {
-  return (lista || []).filter((e) => (e.data_fim || e.data_inicio) >= hojeISO).slice(0, max);
+  return (lista || []).filter((e) => !terminou(e, hojeISO)).slice(0, max);
+}
+
+// Eventos que já terminaram, o mais recente primeiro.
+function passados(lista, hojeISO, dias = HISTORICO_DIAS, max = 8) {
+  const limite = somaDias(hojeISO, -dias);
+  return (lista || [])
+    .filter((e) => terminou(e, hojeISO) && (e.data_fim || e.data_inicio) >= limite)
+    .sort((a, b) => (b.data_fim || b.data_inicio).localeCompare(a.data_fim || a.data_inicio))
+    .slice(0, max);
 }
 
 const dataBR = (iso) => iso.split("-").reverse().join("/");
@@ -201,6 +220,6 @@ ${docs}`;
 
 module.exports = {
   DOMINIOS, dominioConfiavel, extrairLista, normalizarEvento, textoDaPagina,
-  dataNaPagina, tituloNaPagina, conferirEvento, mesclar, vigentes, formatarParaPrompt, promptDeExtracao, recortarMateria,
+  dataNaPagina, tituloNaPagina, conferirEvento, mesclar, vigentes, passados, HISTORICO_DIAS, formatarParaPrompt, promptDeExtracao, recortarMateria,
   validarManual, carregarManuais, juntarComManuais
 };

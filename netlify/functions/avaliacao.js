@@ -1,5 +1,6 @@
 // Recebe as avaliações do guia (estrelas + comentário opcional).
-//   POST /.netlify/functions/avaliacao   { notas: {respostas, facilidade, visual}, comentario, perguntas }
+//   POST /.netlify/functions/avaliacao   { notas: {respostas, facilidade, visual}, comentario, perguntas, conversa }
+//        uma avaliação por conversa: a segunda com o mesmo "conversa" recebe 409
 //   GET  /.netlify/functions/avaliacao   -> resumo público (médias e contagens, sem comentários)
 // Cada avaliação vira um registro no Netlify Blobs (loja "avaliacoes").
 // Os comentários só são lidos pelo grupo, com `npm run avaliacoes`.
@@ -59,8 +60,16 @@ exports.handler = async (event) => {
   if (v.erro) return json(400, { error: v.erro });
 
   try {
-    const chave = `av-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`; // sem "/" nem ":" (o armazenamento local do Windows não lista)
-    await abrirLoja(event).setJSON(chave, v.avaliacao);
+    const loja = abrirLoja(event);
+    // com id de conversa a chave é fixa, então dá para saber se ela já avaliou.
+    // Sem "/" nem ":" (o armazenamento local do Windows não lista).
+    const chave = v.avaliacao.conversa
+      ? `av-c-${v.avaliacao.conversa}`
+      : `av-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    if (v.avaliacao.conversa && await loja.get(chave, { type: "json" }).catch(() => null)) {
+      return json(409, { error: "Esta conversa já foi avaliada. Obrigado! Para avaliar de novo, comece uma nova conversa." });
+    }
+    await loja.setJSON(chave, v.avaliacao);
     resumoCache = null;
     return json(200, { ok: true });
   } catch (e) {

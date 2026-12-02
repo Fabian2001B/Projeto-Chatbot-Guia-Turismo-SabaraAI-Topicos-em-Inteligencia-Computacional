@@ -140,6 +140,7 @@
   }
   .btn-nova[hidden]{ display:none; }
   .btn-nova:hover{ background: rgba(255,250,241,.26); }
+  .btn-nova:disabled{ opacity:.45; cursor:default; background:none; }
   .btn-nova svg{ width:19px; height:19px; }
 
   /* "Nova conversa": botão com texto (o ícone sozinho não dizia o que fazia) */
@@ -450,6 +451,7 @@
     }
     .sidebar-avaliar svg{ width:18px; height:18px; }
     .sidebar-avaliar:hover{ background: var(--ouro-claro); }
+    .sidebar-avaliar:disabled{ opacity:.65; cursor:default; background:none; }
 
     .header{ padding-top:20px; }
     .chips{ display:none; } /* no desktop os temas ficam na barra lateral */
@@ -761,6 +763,25 @@ const MAX_PARES = 40;
 let pares = []; // [{ p, pHora, r, rHora, fontes }]
 const novaConversaBtn = document.getElementById('novaConversa');
 
+/* Cada conversa tem um id aleatório (não identifica a pessoa). Ele só serve
+   para aceitar uma avaliação por conversa; "Nova conversa" gera outro. */
+const CHAVE_ID_CONVERSA = 'guia-sabara-conversa-id';
+const novoIdConversa = () => (window.crypto && crypto.randomUUID)
+  ? crypto.randomUUID()
+  : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+let estadoConversa = (() => {
+  try{
+    const e = JSON.parse(localStorage.getItem(CHAVE_ID_CONVERSA) || 'null');
+    if(e && /^[a-z0-9-]{8,40}$/.test(e.id)) return { id: e.id, avaliada: !!e.avaliada };
+  }catch{}
+  return { id: novoIdConversa(), avaliada: false };
+})();
+function guardarEstadoConversa(){
+  try{ localStorage.setItem(CHAVE_ID_CONVERSA, JSON.stringify(estadoConversa)); }catch{}
+  atualizarBotoesAvaliar();
+}
+function recomecarIdConversa(){ estadoConversa = { id: novoIdConversa(), avaliada: false }; guardarEstadoConversa(); }
+
 function salvarConversa(){
   try{
     if(pares.length) localStorage.setItem(CHAVE_CONVERSA, JSON.stringify({ salvo_em: Date.now(), pares }));
@@ -780,6 +801,7 @@ function historicoDosPares(){
   try{ salvo = JSON.parse(localStorage.getItem(CHAVE_CONVERSA) || 'null'); }catch{}
   if(!salvo || !Array.isArray(salvo.pares) || Date.now() - (salvo.salvo_em || 0) > VALIDADE_MS){
     try{ localStorage.removeItem(CHAVE_CONVERSA); }catch{}
+    if(salvo) recomecarIdConversa(); // conversa vencida: a próxima é outra conversa
     return;
   }
   pares = salvo.pares.filter((x) => x && typeof x.p === 'string' && typeof x.r === 'string').slice(-MAX_PARES);
@@ -796,6 +818,9 @@ function novaConversa(){
   if(!confirm('Começar uma nova conversa? A conversa atual será apagada deste aparelho.')) return;
   pares = []; historico = [];
   salvarConversa();
+  recomecarIdConversa(); // conversa nova pode ser avaliada de novo
+  respostasNaSessao = 0;
+  fecharAvaliacao();
   // mantém só a saudação inicial
   [...chatArea.children].slice(1).forEach((el) => el.remove());
   userInput.focus();
@@ -841,16 +866,33 @@ async function enviarPergunta(pergunta){
 /* ------------------------- Avaliação do guia -------------------------
    Estrelas de 1 a 5 em três critérios + comentário opcional. Vai para
    /.netlify/functions/avaliacao (Netlify Blobs); não guarda IP nem nome.
-   Depois da 3ª resposta aparece um convite discreto, uma vez por aparelho. */
+   Uma avaliação por conversa: depois de avaliar, os botões viram
+   "avaliado" até a pessoa começar uma nova conversa (o servidor também
+   recusa uma segunda avaliação com o mesmo id de conversa).
+   Depois da 3ª resposta aparece um convite discreto. */
 const AVALIACAO_ENDPOINT = "/.netlify/functions/avaliacao";
-const CHAVE_AVALIOU = 'guia-sabara-avaliou';
 const dialogo = document.getElementById('dialogoAvaliacao');
 const formAv = document.getElementById('formAvaliacao');
 const avisoAv = document.getElementById('avisoAvaliacao');
 const enviarAvBtn = document.getElementById('enviarAvaliacao');
 let respostasNaSessao = 0;
 
-const jaAvaliou = () => { try{ return !!localStorage.getItem(CHAVE_AVALIOU); }catch{ return false; } };
+function atualizarBotoesAvaliar(){
+  const feito = estadoConversa.avaliada;
+  const topo = document.getElementById('abrirAvaliacao');
+  const lateral = document.getElementById('abrirAvaliacaoLateral');
+  topo.disabled = feito;
+  topo.title = feito ? 'Você já avaliou esta conversa. Obrigado!' : 'Avaliar o guia';
+  topo.setAttribute('aria-label', topo.title);
+  lateral.disabled = feito;
+  lateral.innerHTML = '<svg aria-hidden="true"><use href="#i-estrela"/></svg>' + (feito ? 'Obrigado por avaliar!' : 'Avaliar o guia');
+  lateral.title = feito ? 'Para avaliar de novo, comece uma nova conversa.' : '';
+}
+function marcarAvaliada(){
+  estadoConversa.avaliada = true;
+  guardarEstadoConversa();
+  document.querySelectorAll('.convite-avaliar').forEach((el) => el.remove());
+}
 
 // monta 5 estrelas (radio) por critério, em ordem 5..1 por causa do CSS
 document.querySelectorAll('.criterio').forEach((fs) => {
@@ -864,6 +906,7 @@ document.querySelectorAll('.criterio').forEach((fs) => {
 });
 
 function abrirAvaliacao(){
+  if(estadoConversa.avaliada) return;
   avisoAv.textContent = '';
   enviarAvBtn.disabled = false;
   enviarAvBtn.hidden = false;
@@ -874,7 +917,7 @@ function abrirAvaliacao(){
 function fecharAvaliacao(){ if(dialogo.open) dialogo.close(); }
 
 function convidarParaAvaliar(){
-  if(jaAvaliou()) return;
+  if(estadoConversa.avaliada) return;
   const div = document.createElement('div');
   div.className = 'convite-avaliar';
   div.innerHTML = '<span>Está gostando do guia? Sua avaliação ajuda o nosso projeto.</span>';
@@ -887,6 +930,7 @@ function convidarParaAvaliar(){
 }
 
 document.getElementById('abrirAvaliacao').addEventListener('click', abrirAvaliacao);
+guardarEstadoConversa(); // grava o id já na abertura e acerta os botões
 document.getElementById('abrirAvaliacaoLateral').addEventListener('click', abrirAvaliacao);
 document.getElementById('fecharAvaliacao').addEventListener('click', fecharAvaliacao);
 dialogo.addEventListener('click', (e) => { if(e.target === dialogo) fecharAvaliacao(); }); // clique fora fecha
@@ -905,20 +949,23 @@ formAv.addEventListener('submit', async (e) => {
     const resp = await fetch(AVALIACAO_ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ notas, comentario: document.getElementById('comentarioAvaliacao').value, perguntas: pares.length, origem: ORIGEM })
+      body: JSON.stringify({ notas, comentario: document.getElementById('comentarioAvaliacao').value, perguntas: pares.length, origem: ORIGEM, conversa: estadoConversa.id })
     });
     let data = null; try{ data = await resp.json(); }catch{}
+    if(resp.status === 409){ // esta conversa já tinha sido avaliada (ex.: em outra aba)
+      marcarAvaliada();
+      throw Object.assign(new Error((data && data.error) || 'Esta conversa já foi avaliada.'), { fim: true });
+    }
     if(!resp.ok) throw new Error((data && data.error) || 'Não consegui enviar agora.');
-    try{ localStorage.setItem(CHAVE_AVALIOU, new Date().toISOString()); }catch{}
+    marcarAvaliada();
     formAv.reset();
     formAv.querySelectorAll('fieldset, .comentario').forEach((el) => el.hidden = true);
     enviarAvBtn.hidden = true;
     document.getElementById('fecharAvaliacao').textContent = 'Fechar';
     avisoAv.textContent = 'Obrigado pela avaliação! 💛';
-    document.querySelectorAll('.convite-avaliar').forEach((el) => el.remove());
   }catch(err){
     avisoAv.textContent = err.message;
-    enviarAvBtn.disabled = false;
+    enviarAvBtn.disabled = !!err.fim;
   }
 });
 

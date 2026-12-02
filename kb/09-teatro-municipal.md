@@ -6,7 +6,7 @@ O Teatro Municipal de Sabará (antiga Casa de Ópera) é um dos mais importantes
   
 Ao longo de sua história, o teatro recebeu apresentações musicais, peças dramáticas, concertos, eventos cívicos, encontros políticos e festividades religiosas, tornando-se um importante ponto de encontro da população sabarense.  
   
-Hoje representa um dos principais patrimônios culturais da cidade e integra o conjunto histórico protegido do Centro Histórico.  
+Hoje representa um dos principais patrimônios culturais da cidade e integra o conjunto histórico protegido do Centro Histórico. Inaugurado em 2 de junho de 1819, o prédio é tombado pelo IPHAN desde 1963 e foi restaurado para o bicentenário, em 2019.  
   
 ---  
   

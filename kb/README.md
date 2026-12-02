@@ -58,7 +58,7 @@ ordem alfabética, concatena e gera `netlify/functions/kb-chunks.json`.
 
 ## Cadastrar um evento à mão
 
-Além da busca automática diária no site da Prefeitura, o grupo pode cadastrar eventos em `kb/eventos-manuais.json`. Serve para eventos divulgados em outro lugar, como o Instagram da Prefeitura ou o jornal. O guia usa esses eventos com prioridade e mostra o link da fonte.
+Além da busca automática no site da Prefeitura (segunda e sexta), o grupo pode cadastrar eventos em `kb/eventos-manuais.json`. Serve para eventos divulgados em outro lugar, como o Instagram da Prefeitura ou o jornal. O guia usa esses eventos com prioridade e mostra o link da fonte.
 
 1. Abra `kb/eventos-manuais.json`. Dá para editar no próprio GitHub, pelo lápis.
 2. Copie um bloco `{ ... }` dentro de `"eventos"` e troque os dados. Separe cada bloco do próximo com vírgula.
@@ -71,5 +71,5 @@ Além da busca automática diária no site da Prefeitura, o grupo pode cadastrar
 3. Se estiver no computador, rode `npm test`. O teste "eventos manuais" aponta o erro com o número do evento, por exemplo "evento 2: data_inicio deve ser AAAA-MM-DD".
 4. Faça commit. O Netlify publica sozinho em cerca de 1 minuto.
 
-Eventos que já passaram somem sozinhos do guia. Um evento com erro no arquivo é ignorado, e os outros continuam funcionando.
+Eventos que já passaram não aparecem mais como "próximos", mas ficam como histórico por cerca de 1 ano: é assim que o guia responde "quando foi o último festival?". Não precisa apagar nada. Um evento com erro no arquivo é ignorado, e os outros continuam funcionando.
 | 44-horarios-e-funcionamento-2026.md | Horários e funcionamento 2026: Museu do Ouro fechado, igrejas, Teatro |

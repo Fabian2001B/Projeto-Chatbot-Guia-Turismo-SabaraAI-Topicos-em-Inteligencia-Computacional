@@ -225,12 +225,24 @@ test("eventos: conferência exige domínio confiável, nome e data na página", 
   assert.strictEqual(ok.fonte_url, "https://www.sabara.mg.gov.br/noticia");
   assert.strictEqual(EV.conferirEvento(evento, [{ url: "https://sabara.mg.gov.br/n", texto: "Sabará 2026: Festival de Inverno dia 20 de novembro" }]), null, "nome não bate");
 });
-test("eventos: mescla mantém vigentes, remove passados e duplicados", () => {
+test("eventos: mescla mantém vigentes, guarda passados recentes e tira duplicados", () => {
   const a = { titulo: "Festa A", data_inicio: "2026-11-01", data_fim: null };
   const b = { titulo: "Festival B", data_inicio: "2026-12-05", data_fim: null };
-  const r = EV.mesclar([a, b], [{ ...b, local: "Centro" }], HOJE);
-  assert.strictEqual(r.length, 1);
-  assert.strictEqual(r[0].local, "Centro");
+  const velho = { titulo: "Festa Velha", data_inicio: "2025-01-01", data_fim: null };
+  const r = EV.mesclar([a, b, velho], [{ ...b, local: "Centro" }], HOJE);
+  assert.deepStrictEqual(r.map((e) => e.titulo), ["Festa A", "Festival B"], "passado recente fica como histórico; o de mais de ~1 ano sai");
+  assert.strictEqual(r[1].local, "Centro");
+});
+test("eventos: vigentes e passados separam o que vem e o que já aconteceu", () => {
+  const lista = [
+    { titulo: "Festival 2025", data_inicio: "2025-11-20", data_fim: "2025-11-23" },
+    { titulo: "Festival 2026", data_inicio: "2026-11-05", data_fim: "2026-11-08" },
+    { titulo: "Hoje", data_inicio: "2026-11-10", data_fim: "2026-11-11" },
+    { titulo: "Natal", data_inicio: "2026-12-10", data_fim: null },
+    { titulo: "Muito antigo", data_inicio: "2024-01-01", data_fim: null }
+  ];
+  assert.deepStrictEqual(EV.vigentes(lista, HOJE).map((e) => e.titulo), ["Hoje", "Natal"]);
+  assert.deepStrictEqual(EV.passados(lista, HOJE).map((e) => e.titulo), ["Festival 2026", "Festival 2025"], "mais recente primeiro, sem os de mais de ~1 ano");
 });
 test("eventos: busca completa aprova só o evento confirmado na página oficial", async () => {
   const resposta = JSON.stringify([
@@ -265,7 +277,24 @@ test("handler: eventos vigentes entram no prompt com a fonte", async () => {
     await handler(ev([u("Quando é o Festival da Jabuticaba?")]));
     const sys = JSON.parse(calls.find((c) => c.url.includes(":generateContent")).opts.body).system_instruction.parts[0].text;
     assert.match(sys, /<eventos_oficiais>[\s\S]*Festival da Jabuticaba: de 20\/11\/2099 a 22\/11\/2099[\s\S]*sabara\.mg\.gov\.br\/festival/);
-    assert.ok(!sys.includes("Evento antigo"));
+    assert.ok(!sys.includes("Evento antigo"), "evento de anos atrás não entra nem como histórico");
+  } finally {
+    chat._setLeitorEventos(async () => ({ eventos: [] }));
+  }
+});
+
+test("handler: evento que já passou vai para <eventos_passados>, não para os próximos", async () => {
+  const ontem = new Date(Date.now() - 3 * 3600e3 - 2 * 864e5).toISOString().slice(0, 10);
+  chat._setLeitorEventos(async () => ({ eventos: [
+    { titulo: "Festa Passada de Teste", data_inicio: ontem, data_fim: ontem, fonte_url: "https://www.sabara.mg.gov.br/passada", verificado_em: ontem }
+  ] }));
+  try {
+    const calls = mockFetch([gemOk("Foi há dois dias.")]);
+    await handler(ev([u("Quando foi a última Festa Passada de Teste?")]));
+    const sys = JSON.parse(calls.find((c) => c.url.includes(":generateContent")).opts.body).system_instruction.parts[0].text;
+    assert.match(sys, /<eventos_passados>[\s\S]*Festa Passada de Teste[\s\S]*<\/eventos_passados>/);
+    const oficiais = (sys.match(/<eventos_oficiais>[\s\S]*?<\/eventos_oficiais>/) || [""])[0];
+    assert.ok(!oficiais.includes("Festa Passada de Teste"));
   } finally {
     chat._setLeitorEventos(async () => ({ eventos: [] }));
   }
@@ -353,6 +382,22 @@ test("avaliação: endpoint grava, recusa inválida e o resumo público não exp
     assert.strictEqual(JSON.parse(g.body).criterios.respostas.media, 5);
     assert.ok(!g.body.includes("segredo"), "comentário não pode sair no resumo público");
     assert.strictEqual((await avFn.handler(avEv(null, "DELETE"))).statusCode, 405);
+  } finally { avFn._setLoja(null); }
+});
+test("avaliação: uma por conversa (mesmo id = 409), outra conversa pode avaliar", async () => {
+  const loja = lojaMemoria();
+  avFn._setLoja(() => loja);
+  try {
+    const id = "0f8e2a4c-1b3d-4e5f-9a7b-6c5d4e3f2a1b";
+    assert.strictEqual((await avFn.handler(avEv({ notas: { respostas: 5 }, conversa: id }))).statusCode, 200);
+    const de_novo = await avFn.handler(avEv({ notas: { respostas: 1 }, conversa: id }));
+    assert.strictEqual(de_novo.statusCode, 409);
+    assert.match(JSON.parse(de_novo.body).error, /já foi avaliada/);
+    assert.strictEqual((await loja.get("av-c-" + id)).notas.respostas, 5, "a primeira avaliação não é sobrescrita");
+    assert.strictEqual((await avFn.handler(avEv({ notas: { respostas: 3 }, conversa: "outra-conversa-123" }))).statusCode, 200);
+    assert.strictEqual(AV.validarAvaliacao({ notas: { visual: 3 }, conversa: "../hack" }).avaliacao.conversa, null, "id inválido é ignorado");
+    const g = JSON.parse((await avFn.handler(avEv(null, "GET"))).body);
+    assert.strictEqual(g.total, 2, "as chaves av-c- entram no resumo");
   } finally { avFn._setLoja(null); }
 });
 test("avaliação: limite de envios por IP", async () => {
